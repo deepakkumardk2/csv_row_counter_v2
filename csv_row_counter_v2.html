@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SMS CSV Row Counter — Template Summary</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+
+    body{
+      font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+      background:#0f1117;color:#e2e8f0;
+      min-height:100vh;padding:28px 20px 60px;
+    }
+
+    /* ── HEADER ─────────────────────────────────── */
+    h1{
+      text-align:center;font-size:1.9rem;font-weight:800;margin-bottom:4px;
+      background:linear-gradient(135deg,#38bdf8,#818cf8);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    }
+    .subtitle{text-align:center;color:#64748b;font-size:0.9rem;margin-bottom:28px;}
+
+    /* ── DROP ZONE ───────────────────────────────── */
+    #drop-zone{
+      border:2px dashed #334155;border-radius:16px;padding:44px 30px;
+      text-align:center;cursor:pointer;transition:all .3s;
+      background:#1e293b;max-width:900px;margin:0 auto 26px;
+    }
+    #drop-zone.dragover{
+      border-color:#38bdf8;background:#1e3a5f;
+      transform:scale(1.01);box-shadow:0 0 30px rgba(56,189,248,.2);
+    }
+    .drop-icon{font-size:3.2rem;margin-bottom:12px;display:block;}
+    .drop-title{font-size:1.15rem;font-weight:600;color:#cbd5e1;margin-bottom:6px;}
+    .drop-hint{font-size:0.82rem;color:#475569;}
+    #file-input{display:none;}
+    .browse-btn{
+      display:inline-block;margin-top:14px;padding:9px 22px;
+      background:linear-gradient(135deg,#38bdf8,#818cf8);
+      color:#0f1117;font-weight:700;border-radius:8px;font-size:0.88rem;
+      cursor:pointer;border:none;transition:opacity .2s;
+    }
+    .browse-btn:hover{opacity:.85;}
+
+    /* ── PROGRESS ────────────────────────────────── */
+    #progress-wrap{max-width:900px;margin:0 auto 18px;display:none;}
+    .progress-label{font-size:0.78rem;color:#64748b;margin-bottom:5px;}
+    .progress-bar-bg{background:#1e293b;border-radius:999px;height:5px;overflow:hidden;}
+    .progress-bar-fill{
+      height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);
+      border-radius:999px;transition:width .2s;width:0%;
+    }
+
+    /* ── SECTION LABEL ───────────────────────────── */
+    .section-label{
+      max-width:900px;margin:0 auto 10px;
+      font-size:0.72rem;font-weight:700;text-transform:uppercase;
+      letter-spacing:.08em;color:#64748b;display:flex;align-items:center;gap:8px;
+    }
+    .section-label::after{content:'';flex:1;height:1px;background:#1e293b;}
+
+    /* ── TEMPLATE SUMMARY CARDS ──────────────────── */
+    #template-section{max-width:900px;margin:0 auto 28px;display:none;}
+
+    .tmpl-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+      gap:12px;
+    }
+
+    .tmpl-card{
+      background:#1e293b;border:1px solid #334155;border-radius:12px;
+      padding:16px 18px;cursor:pointer;transition:all .2s;position:relative;
+      overflow:hidden;
+    }
+    .tmpl-card::before{
+      content:'';position:absolute;top:0;left:0;width:3px;height:100%;
+      background:linear-gradient(180deg,#38bdf8,#818cf8);
+    }
+    .tmpl-card:hover{border-color:#38bdf8;background:#1a2f4a;}
+    .tmpl-card.active{border-color:#38bdf8;background:#1a2f4a;box-shadow:0 0 0 1px #38bdf8;}
+
+    .tmpl-id{
+      font-family:'Courier New',monospace;font-size:0.78rem;
+      color:#94a3b8;margin-bottom:8px;word-break:break-all;
+    }
+    .tmpl-id span{color:#38bdf8;font-weight:700;}
+
+    .tmpl-stats{display:flex;gap:18px;align-items:flex-end;}
+    .tmpl-stat-val{font-size:1.6rem;font-weight:800;color:#e2e8f0;line-height:1;}
+    .tmpl-stat-val.rows-val{color:#818cf8;}
+    .tmpl-stat-lbl{font-size:0.68rem;color:#64748b;margin-top:2px;}
+
+    .tmpl-divider{width:1px;background:#334155;align-self:stretch;}
+
+    .tmpl-bar-wrap{margin-top:10px;}
+    .tmpl-bar-bg{background:#0f1117;border-radius:999px;height:4px;overflow:hidden;}
+    .tmpl-bar-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);border-radius:999px;transition:width .6s ease;}
+
+    .tmpl-pct{font-size:0.7rem;color:#475569;margin-top:4px;text-align:right;}
+
+    /* ── CONTROLS ────────────────────────────────── */
+    .controls{
+      max-width:900px;margin:0 auto 12px;
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    }
+    .ctrl-btn{
+      padding:7px 16px;border-radius:8px;border:none;
+      font-size:0.82rem;font-weight:600;cursor:pointer;transition:opacity .2s;
+    }
+    .ctrl-btn:hover{opacity:.82;}
+    .btn-clear{background:#ef4444;color:#fff;}
+    .btn-export{background:#22c55e;color:#fff;}
+    .btn-export-tmpl{background:#818cf8;color:#0f1117;}
+    .btn-filter-all{background:#334155;color:#cbd5e1;border:1px solid #475569;}
+    .btn-filter-all.active{background:#38bdf8;color:#0f1117;border-color:#38bdf8;}
+
+    .stats-badge{
+      margin-left:auto;background:#1e293b;border:1px solid #334155;
+      border-radius:8px;padding:5px 12px;font-size:0.78rem;color:#94a3b8;
+    }
+    .stats-badge span{color:#38bdf8;font-weight:700;}
+
+    /* ── SEARCH ──────────────────────────────────── */
+    .search-wrap{max-width:900px;margin:0 auto 12px;display:none;}
+    .search-input{
+      width:100%;background:#1e293b;border:1px solid #334155;
+      border-radius:8px;color:#e2e8f0;padding:9px 14px;font-size:0.86rem;
+      outline:none;transition:border-color .2s;
+    }
+    .search-input:focus{border-color:#38bdf8;}
+    .search-input::placeholder{color:#475569;}
+
+    /* ── FILE DETAIL TABLE ───────────────────────── */
+    .table-wrap{
+      max-width:900px;margin:0 auto;border-radius:12px;overflow:hidden;
+      border:1px solid #1e293b;box-shadow:0 4px 24px rgba(0,0,0,.4);
+    }
+    table{width:100%;border-collapse:collapse;font-size:0.86rem;}
+
+    thead{background:#1e293b;}
+    thead th{
+      padding:12px 16px;text-align:left;font-size:0.72rem;
+      text-transform:uppercase;letter-spacing:.06em;color:#64748b;
+      font-weight:700;border-bottom:1px solid #334155;
+      cursor:pointer;user-select:none;white-space:nowrap;
+    }
+    thead th:hover{color:#38bdf8;}
+    thead th .sort-arrow{margin-left:3px;opacity:.4;font-size:0.72rem;}
+    thead th.sorted .sort-arrow{opacity:1;color:#38bdf8;}
+
+    tbody tr{background:#0f1117;border-bottom:1px solid #1e293b;transition:background .15s;}
+    tbody tr:nth-child(even){background:#111827;}
+    tbody tr:hover{background:#1a2742;}
+    tbody td{padding:10px 16px;vertical-align:middle;}
+
+    /* Template group header row */
+    tbody tr.group-header{background:#161d2e !important;border-top:2px solid #1e293b;}
+    tbody tr.group-header td{
+      padding:8px 16px;font-size:0.72rem;font-weight:700;
+      text-transform:uppercase;letter-spacing:.06em;color:#64748b;
+    }
+    tbody tr.group-header .grp-tmpl{color:#38bdf8;}
+    tbody tr.group-header .grp-total{color:#818cf8;text-align:right;}
+
+    .col-num{color:#475569;font-size:0.75rem;width:44px;text-align:center;}
+    .col-tmpl{width:130px;}
+
+    .tmpl-pill{
+      display:inline-block;padding:2px 8px;border-radius:4px;
+      font-size:0.7rem;font-weight:700;font-family:'Courier New',monospace;
+      background:#0f2a3f;color:#38bdf8;border:1px solid #1e4a6e;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;
+    }
+
+    .col-filename{font-family:'Courier New',monospace;color:#e2e8f0;font-size:0.82rem;word-break:break-all;}
+    .col-ext{width:66px;}
+    .ext-badge{
+      display:inline-block;padding:2px 7px;border-radius:4px;
+      font-size:0.68rem;font-weight:700;text-transform:uppercase;
+    }
+    .ext-csv{background:#064e3b;color:#6ee7b7;}
+    .ext-xlsx,.ext-xls{background:#1e3a5f;color:#7dd3fc;}
+    .ext-txt{background:#374151;color:#d1d5db;}
+    .ext-other{background:#3b0764;color:#d8b4fe;}
+
+    .col-rows{width:110px;text-align:right;}
+    .row-count{font-size:0.98rem;font-weight:700;color:#38bdf8;}
+    .row-sub{font-size:0.68rem;color:#475569;}
+
+    .col-status{width:76px;text-align:center;}
+    .status-ok{display:inline-block;background:#052e16;color:#86efac;border-radius:999px;padding:2px 9px;font-size:0.68rem;font-weight:600;}
+    .status-err{display:inline-block;background:#450a0a;color:#fca5a5;border-radius:999px;padding:2px 9px;font-size:0.68rem;font-weight:600;}
+    .status-loading{display:inline-block;background:#1c1917;color:#a8a29e;border-radius:999px;padding:2px 9px;font-size:0.68rem;animation:pulse 1s infinite;}
+
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+    tfoot td{background:#1e293b;padding:10px 16px;border-top:2px solid #334155;font-weight:700;color:#cbd5e1;}
+    .total-rows{text-align:right;font-size:0.98rem;color:#818cf8;}
+
+    /* filter indicator bar */
+    .filter-bar{
+      max-width:900px;margin:0 auto 10px;
+      background:#0d1f30;border:1px solid #1e4a6e;border-radius:8px;
+      padding:8px 14px;font-size:0.8rem;color:#7dd3fc;
+      display:none;align-items:center;gap:10px;
+    }
+    .filter-bar span{color:#38bdf8;font-weight:700;}
+    .filter-clear{
+      margin-left:auto;background:none;border:none;color:#64748b;
+      font-size:0.78rem;cursor:pointer;
+    }
+    .filter-clear:hover{color:#ef4444;}
+
+    #empty-state{
+      text-align:center;padding:50px 20px;color:#334155;
+      font-size:0.92rem;max-width:900px;margin:0 auto;display:none;
+    }
+    #empty-state .empty-icon{font-size:2.8rem;margin-bottom:10px;display:block;}
+
+    ::-webkit-scrollbar{width:6px;}
+    ::-webkit-scrollbar-track{background:#0f1117;}
+    ::-webkit-scrollbar-thumb{background:#334155;border-radius:3px;}
+  </style>
+</head>
+<body>
+
+<h1>📊 CSV Row Counter</h1>
+<p class="subtitle">Drag &amp; drop files → auto-groups by Template (prefix before first _)</p>
+
+<!-- DROP ZONE -->
+<div id="drop-zone">
+  <span class="drop-icon">📂</span>
+  <div class="drop-title">Drop your files here</div>
+  <div class="drop-hint">Supports .csv · .txt · .tsv · .xlsx · .xls &nbsp;|&nbsp; Multiple files at once</div>
+  <label class="browse-btn" for="file-input">Browse Files</label>
+  <input type="file" id="file-input" multiple accept=".csv,.txt,.tsv,.xlsx,.xls"/>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress-wrap">
+  <div class="progress-label" id="progress-label">Processing…</div>
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+</div>
+
+<!-- TEMPLATE SUMMARY SECTION -->
+<div id="template-section">
+  <div class="section-label">🗂 Template Summary — click a card to filter</div>
+  <div class="tmpl-grid" id="tmpl-grid"></div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar" id="filter-bar">
+  Showing files for template: <span id="filter-tmpl-label"></span>
+  <button class="filter-clear" onclick="clearFilter()">✕ Clear Filter</button>
+</div>
+
+<!-- SEARCH -->
+<div class="search-wrap" id="search-wrap">
+  <input class="search-input" id="search-input" type="text" placeholder="🔍  Search by file name or template ID…"/>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls" id="controls" style="display:none">
+  <button class="ctrl-btn btn-filter-all active" id="btn-all" onclick="clearFilter()">All Files</button>
+  <button class="ctrl-btn btn-sort" onclick="sortByCol('rows')">⇅ Sort by Rows</button>
+  <button class="ctrl-btn btn-export" onclick="exportCSV()">⬇ Export Files CSV</button>
+  <button class="ctrl-btn btn-export-tmpl" onclick="exportTemplateSummary()">⬇ Export Template Summary</button>
+  <button class="ctrl-btn btn-clear" onclick="clearAll()">✕ Clear All</button>
+  <div class="stats-badge" id="stats-badge">
+    Templates: <span id="st-templates">0</span> &nbsp;|&nbsp;
+    Files: <span id="st-files">0</span> &nbsp;|&nbsp;
+    Total Rows: <span id="st-rows">0</span>
+  </div>
+</div>
+
+<!-- FILE TABLE -->
+<div id="main-content" style="display:none">
+  <div class="section-label" style="max-width:900px;margin:0 auto 10px;">📄 File Detail</div>
+
+  <div class="table-wrap" id="table-wrap">
+    <table id="result-table">
+      <thead>
+        <tr>
+          <th class="col-num">#</th>
+          <th class="col-tmpl" onclick="sortByCol('tmpl')">Template <span class="sort-arrow" id="arrow-tmpl">↕</span></th>
+          <th onclick="sortByCol('name')">File Name <span class="sort-arrow" id="arrow-name">↕</span></th>
+          <th class="col-ext">Type</th>
+          <th class="col-rows" onclick="sortByCol('rows')">Data Rows <span class="sort-arrow" id="arrow-rows">↕</span></th>
+          <th class="col-status">Status</th>
+        </tr>
+      </thead>
+      <tbody id="result-body"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" style="color:#64748b;font-size:0.78rem;">Grand Total</td>
+          <td class="total-rows" id="total-rows">0 rows</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+
+<div id="empty-state">
+  <span class="empty-icon">🔎</span>
+  No files match your search.
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+let allResults = [];  // { id, name, ext, template, rows, status, error }
+let sortCol    = null;
+let sortDir    = 1;
+let activeTemplate = null;   // null = show all
+
+const PALETTE = [
+  '#38bdf8','#818cf8','#34d399','#f472b6','#fb923c',
+  '#a78bfa','#4ade80','#facc15','#f87171','#2dd4bf'
+];
+
+function getColor(idx){ return PALETTE[idx % PALETTE.length]; }
+
+/* ═══════════════════════════════════════════════════
+   TEMPLATE EXTRACTION
+══════════════════════════════════════════════════ */
+function extractTemplate(filename){
+  // Strip extension first
+  const noExt = filename.replace(/\.[^.]+$/, '');
+  const parts  = noExt.split('_');
+  return parts[0] || 'UNKNOWN';
+}
+
+/* ═══════════════════════════════════════════════════
+   DROP ZONE
+══════════════════════════════════════════════════ */
+const zone      = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', ()=> zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('dragover');
+  handleFiles([...e.dataTransfer.files]);
+});
+fileInput.addEventListener('change', ()=> handleFiles([...fileInput.files]));
+
+/* ═══════════════════════════════════════════════════
+   FILE HANDLING
+══════════════════════════════════════════════════ */
+async function handleFiles(files){
+  if(!files.length) return;
+  const supported = files.filter(f => /\.(csv|txt|tsv|xlsx|xls)$/i.test(f.name));
+  if(!supported.length){ alert('No supported files (.csv .txt .tsv .xlsx .xls)'); return; }
+
+  const progWrap  = document.getElementById('progress-wrap');
+  const progFill  = document.getElementById('progress-fill');
+  const progLabel = document.getElementById('progress-label');
+  progWrap.style.display = 'block';
+  progFill.style.width   = '0%';
+
+  const newEntries = supported.map((f, i)=>({
+    id      : Date.now() + i,
+    name    : f.name,
+    ext     : f.name.split('.').pop().toLowerCase(),
+    template: extractTemplate(f.name),
+    rows    : null,
+    status  : 'loading',
+    error   : null
+  }));
+  allResults.push(...newEntries);
+  showControls();
+  renderAll();
+
+  for(let i = 0; i < supported.length; i++){
+    const f     = supported[i];
+    const entry = newEntries[i];
+    progLabel.textContent = `Processing ${i+1} / ${supported.length}: ${f.name}`;
+    progFill.style.width  = `${Math.round((i / supported.length)*100)}%`;
+    try{
+      entry.rows   = await countRows(f);
+      entry.status = 'ok';
+    }catch(err){
+      entry.rows   = 0;
+      entry.status = 'error';
+      entry.error  = err.message;
+    }
+    renderAll();
+  }
+
+  progFill.style.width    = '100%';
+  progLabel.textContent   = `✅ Done — ${supported.length} file(s) processed.`;
+  setTimeout(()=>{ progWrap.style.display='none'; }, 2200);
+  fileInput.value = '';
+}
+
+/* ═══════════════════════════════════════════════════
+   COUNT ROWS
+══════════════════════════════════════════════════ */
+function countRows(file){
+  return new Promise((resolve, reject)=>{
+    const ext = file.name.split('.').pop().toLowerCase();
+    if(['xlsx','xls'].includes(ext)){
+      if(typeof XLSX === 'undefined'){ reject(new Error('SheetJS not loaded')); return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        try{
+          const wb   = XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+          const ws   = wb.Sheets[wb.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(ws,{header:1});
+          const total = json.filter(r=>r.length>0).length;
+          resolve(Math.max(0, total - 1));
+        }catch(err){ reject(err); }
+      };
+      reader.onerror = ()=> reject(new Error('Read error'));
+      reader.readAsArrayBuffer(file);
+    } else {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try{
+          const lines    = e.target.result.split(/\r\n|\r|\n/);
+          const nonEmpty = lines.filter((l,idx)=> !(idx===lines.length-1 && l.trim()===''));
+          resolve(Math.max(0, nonEmpty.length - 1));
+        }catch(err){ reject(err); }
+      };
+      reader.onerror = ()=> reject(new Error('Read error'));
+      reader.readAsText(file);
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════
+   RENDER ALL
+══════════════════════════════════════════════════ */
+function renderAll(){
+  renderTemplateCards();
+  renderTable();
+  updateStats();
+}
+
+/* ─── Template Cards ──────────────────────────── */
+function renderTemplateCards(){
+  const tmplMap = buildTemplateMap(allResults);
+  const tmplSec = document.getElementById('template-section');
+  const grid    = document.getElementById('tmpl-grid');
+
+  if(tmplMap.size === 0){ tmplSec.style.display='none'; return; }
+  tmplSec.style.display = 'block';
+  grid.innerHTML = '';
+
+  const maxRows = Math.max(...[...tmplMap.values()].map(t=>t.totalRows), 1);
+  let idx = 0;
+
+  [...tmplMap.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([tmpl, data])=>{
+    const color   = getColor(idx++);
+    const pct     = Math.round((data.totalRows / maxRows)*100);
+    const isActive= activeTemplate === tmpl;
+
+    const card = document.createElement('div');
+    card.className = 'tmpl-card' + (isActive?' active':'');
+    card.style.setProperty('--c', color);
+    card.style.cssText += `--c:${color}`;
+    // Override the left bar color dynamically
+    card.innerHTML = `
+      <style>.tmpl-card[data-tmpl="${escHtml(tmpl)}"]::before{background:${color};}</style>
+      <div class="tmpl-id">Template: <span style="color:${color}">${escHtml(tmpl)}</span></div>
+      <div class="tmpl-stats">
+        <div>
+          <div class="tmpl-stat-val">${data.fileCount}</div>
+          <div class="tmpl-stat-lbl">Files</div>
+        </div>
+        <div class="tmpl-divider"></div>
+        <div>
+          <div class="tmpl-stat-val rows-val" style="color:${color}">${data.totalRows.toLocaleString()}</div>
+          <div class="tmpl-stat-lbl">Total Rows</div>
+        </div>
+        <div class="tmpl-divider"></div>
+        <div>
+          <div class="tmpl-stat-val" style="font-size:1rem;color:#94a3b8">${data.doneCount}/${data.fileCount}</div>
+          <div class="tmpl-stat-lbl">Processed</div>
+        </div>
+      </div>
+      <div class="tmpl-bar-wrap">
+        <div class="tmpl-bar-bg">
+          <div class="tmpl-bar-fill" style="width:${pct}%;background:${color};"></div>
+        </div>
+        <div class="tmpl-pct">${pct}% of max template rows</div>
+      </div>`;
+    card.dataset.tmpl = tmpl;
+    card.addEventListener('click', ()=> filterByTemplate(tmpl));
+    grid.appendChild(card);
+  });
+}
+
+function buildTemplateMap(results){
+  const map = new Map();
+  results.forEach(r=>{
+    if(!map.has(r.template)){
+      map.set(r.template,{ totalRows:0, fileCount:0, doneCount:0 });
+    }
+    const t = map.get(r.template);
+    t.fileCount++;
+    t.totalRows += (r.rows||0);
+    if(r.status !== 'loading') t.doneCount++;
+  });
+  return map;
+}
+
+/* ─── File Detail Table ───────────────────────── */
+function renderTable(){
+  const search   = (document.getElementById('search-input').value||'').toLowerCase();
+  let   filtered = allResults.filter(r=>{
+    const matchSearch   = r.name.toLowerCase().includes(search) || r.template.toLowerCase().includes(search);
+    const matchTemplate = !activeTemplate || r.template === activeTemplate;
+    return matchSearch && matchTemplate;
+  });
+
+  if(sortCol){
+    filtered.sort((a,b)=>{
+      if(sortCol==='name') return sortDir * a.name.localeCompare(b.name);
+      if(sortCol==='rows') return sortDir * ((a.rows||0)-(b.rows||0));
+      if(sortCol==='tmpl') return sortDir * a.template.localeCompare(b.template);
+      return 0;
+    });
+  } else {
+    // Default: group by template, then filename
+    filtered.sort((a,b)=>{
+      const t = a.template.localeCompare(b.template);
+      return t !== 0 ? t : a.name.localeCompare(b.name);
+    });
+  }
+
+  const tbody = document.getElementById('result-body');
+  tbody.innerHTML = '';
+
+  if(!filtered.length && allResults.length>0){
+    document.getElementById('empty-state').style.display='block';
+    document.getElementById('main-content').style.display='none';
+  } else {
+    document.getElementById('empty-state').style.display='none';
+    document.getElementById('main-content').style.display='block';
+
+    // Group rows by template for inline group headers
+    const tmplMap    = buildTemplateMap(allResults);
+    let   lastTmpl   = null;
+    let   globalIdx  = 0;
+
+    // Determine color index per template
+    const allTmpls   = [...new Set(allResults.map(r=>r.template))].sort();
+    const colorIndex = {};
+    allTmpls.forEach((t,i)=>{ colorIndex[t]=i; });
+
+    filtered.forEach((r)=>{
+      // Group header row
+      if(r.template !== lastTmpl){
+        lastTmpl = r.template;
+        const tmplData = tmplMap.get(r.template)||{totalRows:0,fileCount:0};
+        const color    = getColor(colorIndex[r.template]||0);
+        const grpTr    = document.createElement('tr');
+        grpTr.className = 'group-header';
+        grpTr.innerHTML = `
+          <td></td>
+          <td colspan="3" class="grp-tmpl" style="color:${color}">
+            📁 Template: ${escHtml(r.template)}
+            <span style="color:#475569;font-weight:400;font-size:0.7rem;margin-left:8px">${tmplData.fileCount} file(s)</span>
+          </td>
+          <td class="grp-total" style="color:${color}">${tmplData.totalRows.toLocaleString()} rows</td>
+          <td></td>`;
+        tbody.appendChild(grpTr);
+      }
+
+      globalIdx++;
+      const color = getColor(colorIndex[r.template]||0);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="col-num">${globalIdx}</td>
+        <td class="col-tmpl"><span class="tmpl-pill" style="color:${color};background:${hexToRgba(color,.08)};border-color:${hexToRgba(color,.25)}">${escHtml(r.template)}</span></td>
+        <td class="col-filename">${escHtml(r.name)}</td>
+        <td class="col-ext"><span class="ext-badge ext-${extClass(r.ext)}">.${r.ext}</span></td>
+        <td class="col-rows">
+          ${r.status==='loading'
+            ? '<span style="color:#475569;font-size:0.78rem;">…</span>'
+            : `<span class="row-count">${r.rows!==null?r.rows.toLocaleString():'—'}</span><div class="row-sub">data rows</div>`}
+        </td>
+        <td class="col-status">
+          ${r.status==='loading'
+            ? '<span class="status-loading">⏳</span>'
+            : r.status==='ok'
+            ? '<span class="status-ok">✓ OK</span>'
+            : `<span class="status-err" title="${escHtml(r.error||'')}">✗ Err</span>`}
+        </td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Grand total (filtered scope if active template)
+  const scope      = activeTemplate ? allResults.filter(r=>r.template===activeTemplate) : allResults;
+  const grandTotal = scope.reduce((s,r)=>s+(r.rows||0),0);
+  document.getElementById('total-rows').textContent = grandTotal.toLocaleString()+' rows';
+}
+
+/* ─── Stats ───────────────────────────────────── */
+function updateStats(){
+  const tmplMap = buildTemplateMap(allResults);
+  document.getElementById('st-templates').textContent = tmplMap.size;
+  document.getElementById('st-files').textContent     = allResults.length;
+  document.getElementById('st-rows').textContent      = allResults.reduce((s,r)=>s+(r.rows||0),0).toLocaleString();
+}
+
+/* ═══════════════════════════════════════════════════
+   FILTER
+══════════════════════════════════════════════════ */
+function filterByTemplate(tmpl){
+  if(activeTemplate === tmpl){ clearFilter(); return; }
+  activeTemplate = tmpl;
+  document.getElementById('filter-bar').style.display       = 'flex';
+  document.getElementById('filter-tmpl-label').textContent  = tmpl;
+  document.getElementById('btn-all').classList.remove('active');
+  renderAll();
+}
+
+function clearFilter(){
+  activeTemplate = null;
+  document.getElementById('filter-bar').style.display = 'none';
+  document.getElementById('btn-all').classList.add('active');
+  renderAll();
+}
+
+/* ═══════════════════════════════════════════════════
+   SORT
+══════════════════════════════════════════════════ */
+function sortByCol(col){
+  if(sortCol===col){ sortDir*=-1; }
+  else{ sortCol=col; sortDir=1; }
+  ['name','rows','tmpl'].forEach(c=>{
+    const el = document.getElementById('arrow-'+c);
+    if(!el) return;
+    el.textContent = c===sortCol ? (sortDir===1?'↑':'↓') : '↕';
+    el.closest('th').classList.toggle('sorted', c===sortCol);
+  });
+  renderTable();
+}
+
+/* ═══════════════════════════════════════════════════
+   EXPORT
+══════════════════════════════════════════════════ */
+function exportCSV(){
+  if(!allResults.length) return;
+  let csv = 'No.,Template,File Name,Extension,Data Rows,Status\n';
+  allResults.forEach((r,i)=>{
+    csv += `${i+1},${r.template},"${r.name.replace(/"/g,'""')}",${r.ext},${r.rows??''},${r.status}\n`;
+  });
+  downloadCSV(csv,'file_row_detail.csv');
+}
+
+function exportTemplateSummary(){
+  if(!allResults.length) return;
+  const tmplMap = buildTemplateMap(allResults);
+  let csv = 'No.,Template ID,File Count,Total Data Rows\n';
+  let i = 1;
+  [...tmplMap.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([tmpl,data])=>{
+    csv += `${i++},${tmpl},${data.fileCount},${data.totalRows}\n`;
+  });
+  downloadCSV(csv,'template_summary.csv');
+}
+
+function downloadCSV(content, filename){
+  const blob = new Blob([content],{type:'text/csv;charset=utf-8;'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href=url; a.download=filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ═══════════════════════════════════════════════════
+   CLEAR
+══════════════════════════════════════════════════ */
+function clearAll(){
+  allResults = [];
+  sortCol = null; sortDir = 1; activeTemplate = null;
+  document.getElementById('result-body').innerHTML = '';
+  document.getElementById('tmpl-grid').innerHTML   = '';
+  ['table-wrap','main-content','template-section','filter-bar'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.style.display='none';
+  });
+  document.getElementById('controls').style.display    = 'none';
+  document.getElementById('search-wrap').style.display = 'none';
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('total-rows').textContent    = '0 rows';
+  document.getElementById('filter-bar').style.display  = 'none';
+  document.getElementById('btn-all').classList.add('active');
+}
+
+function showControls(){
+  document.getElementById('controls').style.display    = 'flex';
+  document.getElementById('search-wrap').style.display = 'block';
+  document.getElementById('main-content').style.display= 'block';
+}
+
+/* ═══════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════ */
+document.getElementById('search-input').addEventListener('input', renderAll);
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function extClass(ext){
+  if(ext==='csv') return 'csv';
+  if(['xlsx','xls'].includes(ext)) return 'xlsx';
+  if(['txt','tsv'].includes(ext)) return 'txt';
+  return 'other';
+}
+function hexToRgba(hex, alpha){
+  const r=parseInt(hex.slice(1,3),16);
+  const g=parseInt(hex.slice(3,5),16);
+  const b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+</script>
+
+<!-- SheetJS for Excel -->
+<script>
+(function(){
+  const s=document.createElement('script');
+  s.src='https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js';
+  s.async=true; document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
