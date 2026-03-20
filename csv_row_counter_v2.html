@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>SMS CSV Row Counter — Template Summary</title>
+  <title>DEEPAK_kUMAR SMS CSV Row Counter — Template Summary</title>
   <style>
     *{margin:0;padding:0;box-sizing:border-box;}
 
@@ -226,8 +226,8 @@
 </head>
 <body>
 
-<h1>📊 CSV Row Counter</h1>
-<p class="subtitle">Drag &amp; drop files → auto-groups by Template (prefix before first _)</p>
+<h1>📊 (DEEPAK_KUMAR) CSV Row Counter</h1>
+<p class="subtitle">drop files </p>
 
 <!-- DROP ZONE -->
 <div id="drop-zone">
@@ -422,7 +422,7 @@ function countRows(file){
       reader.onload = e => {
         try{
           const lines    = e.target.result.split(/\r\n|\r|\n/);
-          const nonEmpty = lines.filter((l,idx)=> !(idx===lines.length-1 && l.trim()===''));
+          const nonEmpty = lines.filter((l,idx)=> !(idx===lines.length && l.trim()===''));
           resolve(Math.max(0, nonEmpty.length - 1));
         }catch(err){ reject(err); }
       };
