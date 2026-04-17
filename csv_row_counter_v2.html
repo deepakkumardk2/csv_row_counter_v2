@@ -1,301 +1,521 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>DEEPAK_kUMAR SMS CSV Row Counter — Template Summary</title>
-  <style>
-    *{margin:0;padding:0;box-sizing:border-box;}
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CSV Row Counter — Calendar Summary v4</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0b0f1a; --bg2:#111827; --bg3:#1e293b; --bg4:#0f1117;
+  --border:#1e293b; --border2:#334155;
+  --text:#e2e8f0; --muted:#64748b; --muted2:#475569;
+  --dv01:#f59e0b; --pu01:#38bdf8; --pu02:#a78bfa;
+  --ok:#22c55e; --err:#ef4444;
+  --radius:12px;
+}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px 60px;}
 
-    body{
-      font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
-      background:#0f1117;color:#e2e8f0;
-      min-height:100vh;padding:28px 20px 60px;
-    }
+/* ─── HEADER ─────────────────────────────── */
+.page-header{text-align:center;margin-bottom:26px;}
+.page-header h1{
+  font-size:1.8rem;font-weight:800;
+  background:linear-gradient(135deg,#38bdf8,#818cf8);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;
+}
+.page-header p{color:var(--muted);font-size:0.85rem;}
 
-    /* ── HEADER ─────────────────────────────────── */
-    h1{
-      text-align:center;font-size:1.9rem;font-weight:800;margin-bottom:4px;
-      background:linear-gradient(135deg,#38bdf8,#818cf8);
-      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-    }
-    .subtitle{text-align:center;color:#64748b;font-size:0.9rem;margin-bottom:28px;}
+/* ─── DROP ZONE ──────────────────────────── */
+#drop-zone{
+  border:2px dashed var(--border2);border-radius:14px;padding:36px 24px;
+  text-align:center;cursor:pointer;transition:all .3s;
+  background:var(--bg3);max-width:960px;margin:0 auto 20px;
+}
+#drop-zone.dragover{border-color:#38bdf8;background:#1a2f4a;transform:scale(1.005);box-shadow:0 0 28px rgba(56,189,248,.18);}
+.drop-icon{font-size:2.8rem;display:block;margin-bottom:10px;}
+.drop-title{font-size:1.05rem;font-weight:600;color:#cbd5e1;margin-bottom:5px;}
+.drop-hint{font-size:0.78rem;color:var(--muted);}
+#file-input{display:none;}
+.browse-btn{
+  display:inline-block;margin-top:12px;padding:8px 20px;
+  background:linear-gradient(135deg,#38bdf8,#818cf8);
+  color:#0b0f1a;font-weight:700;border-radius:8px;font-size:0.84rem;
+  cursor:pointer;border:none;
+}
+.browse-btn:hover{opacity:.87;}
 
-    /* ── DROP ZONE ───────────────────────────────── */
-    #drop-zone{
-      border:2px dashed #334155;border-radius:16px;padding:44px 30px;
-      text-align:center;cursor:pointer;transition:all .3s;
-      background:#1e293b;max-width:900px;margin:0 auto 26px;
-    }
-    #drop-zone.dragover{
-      border-color:#38bdf8;background:#1e3a5f;
-      transform:scale(1.01);box-shadow:0 0 30px rgba(56,189,248,.2);
-    }
-    .drop-icon{font-size:3.2rem;margin-bottom:12px;display:block;}
-    .drop-title{font-size:1.15rem;font-weight:600;color:#cbd5e1;margin-bottom:6px;}
-    .drop-hint{font-size:0.82rem;color:#475569;}
-    #file-input{display:none;}
-    .browse-btn{
-      display:inline-block;margin-top:14px;padding:9px 22px;
-      background:linear-gradient(135deg,#38bdf8,#818cf8);
-      color:#0f1117;font-weight:700;border-radius:8px;font-size:0.88rem;
-      cursor:pointer;border:none;transition:opacity .2s;
-    }
-    .browse-btn:hover{opacity:.85;}
+/* ─── PROGRESS ───────────────────────────── */
+#progress-wrap{max-width:960px;margin:0 auto 16px;display:none;}
+.prog-label{font-size:0.76rem;color:var(--muted);margin-bottom:4px;}
+.prog-bg{background:var(--bg3);border-radius:999px;height:5px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);border-radius:999px;transition:width .2s;width:0%;}
 
-    /* ── PROGRESS ────────────────────────────────── */
-    #progress-wrap{max-width:900px;margin:0 auto 18px;display:none;}
-    .progress-label{font-size:0.78rem;color:#64748b;margin-bottom:5px;}
-    .progress-bar-bg{background:#1e293b;border-radius:999px;height:5px;overflow:hidden;}
-    .progress-bar-fill{
-      height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);
-      border-radius:999px;transition:width .2s;width:0%;
-    }
+/* ─── SECTION TITLE ──────────────────────── */
+.sec-title{
+  max-width:960px;margin:0 auto 10px;
+  font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--muted);display:flex;align-items:center;gap:8px;
+}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border);}
 
-    /* ── SECTION LABEL ───────────────────────────── */
-    .section-label{
-      max-width:900px;margin:0 auto 10px;
-      font-size:0.72rem;font-weight:700;text-transform:uppercase;
-      letter-spacing:.08em;color:#64748b;display:flex;align-items:center;gap:8px;
-    }
-    .section-label::after{content:'';flex:1;height:1px;background:#1e293b;}
+/* ─── GLOBAL STATS BAR ───────────────────── */
+#global-stats{
+  max-width:960px;margin:0 auto 20px;
+  display:none;gap:12px;flex-wrap:wrap;
+}
+.stats-head{max-width:960px;margin:0 auto 10px;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.stats-month-label{font-size:0.82rem;color:var(--muted);}
+.stats-month-label b{color:var(--text);}
+.stats-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.stats-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:8px;font-size:0.76rem;font-weight:700;cursor:pointer;}
+.stats-btn:hover{opacity:.85;border-color:#38bdf8;color:#38bdf8;}
+.gstat{
+  flex:1;min-width:130px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:10px;padding:12px 16px;text-align:center;
+}
+.gstat-val{font-size:1.5rem;font-weight:800;}
+.gstat-lbl{font-size:0.68rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.04em;}
+.gstat.dv01 .gstat-val{color:var(--dv01);}
+.gstat.pu01 .gstat-val{color:var(--pu01);}
+.gstat.pu02 .gstat-val{color:var(--pu02);}
+.gstat.total .gstat-val{color:#e2e8f0;}
 
-    /* ── TEMPLATE SUMMARY CARDS ──────────────────── */
-    #template-section{max-width:900px;margin:0 auto 28px;display:none;}
+/* ─── CALENDAR ───────────────────────────── */
+#calendar-wrap{
+  max-width:960px;margin:0 auto 24px;
+  background:var(--bg3);border:1px solid var(--border2);border-radius:14px;
+  overflow:hidden;display:none;
+}
+.cal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;border-bottom:1px solid var(--border2);background:var(--bg2);
+}
+.cal-nav-btn{
+  background:var(--bg3);border:1px solid var(--border2);color:var(--text);
+  border-radius:8px;padding:6px 14px;font-size:0.84rem;cursor:pointer;transition:all .2s;
+}
+.cal-nav-btn:hover{background:var(--bg4);border-color:#38bdf8;color:#38bdf8;}
+.cal-month-label{font-size:1.05rem;font-weight:700;color:var(--text);}
+.cal-legend{display:flex;gap:10px;}
+.cal-leg-item{display:flex;align-items:center;gap:5px;font-size:0.7rem;color:var(--muted);}
+.cal-leg-dot{width:8px;height:8px;border-radius:50%;}
 
-    .tmpl-grid{
-      display:grid;
-      grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
-      gap:12px;
-    }
+.cal-grid-header{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  background:var(--bg2);border-bottom:1px solid var(--border2);
+}
+.cal-dow{
+  padding:8px;text-align:center;font-size:0.68rem;
+  font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+}
 
-    .tmpl-card{
-      background:#1e293b;border:1px solid #334155;border-radius:12px;
-      padding:16px 18px;cursor:pointer;transition:all .2s;position:relative;
-      overflow:hidden;
-    }
-    .tmpl-card::before{
-      content:'';position:absolute;top:0;left:0;width:3px;height:100%;
-      background:linear-gradient(180deg,#38bdf8,#818cf8);
-    }
-    .tmpl-card:hover{border-color:#38bdf8;background:#1a2f4a;}
-    .tmpl-card.active{border-color:#38bdf8;background:#1a2f4a;box-shadow:0 0 0 1px #38bdf8;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);}
 
-    .tmpl-id{
-      font-family:'Courier New',monospace;font-size:0.78rem;
-      color:#94a3b8;margin-bottom:8px;word-break:break-all;
-    }
-    .tmpl-id span{color:#38bdf8;font-weight:700;}
+.cal-cell{
+  min-height:110px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:8px;cursor:pointer;transition:background .15s;position:relative;overflow:hidden;
+}
+.cal-cell:nth-child(7n){border-right:none;}
+.cal-cell:hover{background:rgba(56,189,248,.05);}
+.cal-cell.today{background:rgba(56,189,248,.06);}
+.cal-cell.today::after{
+  content:'today';position:absolute;top:4px;right:6px;
+  font-size:0.6rem;color:#38bdf8;text-transform:uppercase;letter-spacing:.05em;
+}
+.cal-cell.has-data{cursor:pointer;}
+.cal-cell.has-data:hover{background:rgba(56,189,248,.08);}
+.cal-cell.selected{background:rgba(129,140,248,.1);border-color:rgba(129,140,248,.3);}
+.cal-cell.other-month{opacity:.3;}
 
-    .tmpl-stats{display:flex;gap:18px;align-items:flex-end;}
-    .tmpl-stat-val{font-size:1.6rem;font-weight:800;color:#e2e8f0;line-height:1;}
-    .tmpl-stat-val.rows-val{color:#818cf8;}
-    .tmpl-stat-lbl{font-size:0.68rem;color:#64748b;margin-top:2px;}
+.cell-date{
+  font-size:0.82rem;font-weight:700;color:#94a3b8;margin-bottom:5px;
+}
+.cal-cell.today .cell-date{color:#38bdf8;}
+.cal-cell.has-data .cell-date{color:var(--text);}
 
-    .tmpl-divider{width:1px;background:#334155;align-self:stretch;}
+.cell-type-rows{margin-top:2px;}
+.type-row{
+  display:flex;align-items:center;gap:4px;
+  font-size:0.67rem;margin-bottom:2px;
+}
+.type-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.type-label{color:var(--muted);min-width:28px;}
+.type-val{font-weight:700;font-size:0.7rem;}
+.type-val.dv01{color:var(--dv01);}
+.type-val.pu01{color:var(--pu01);}
+.type-val.pu02{color:var(--pu02);}
 
-    .tmpl-bar-wrap{margin-top:10px;}
-    .tmpl-bar-bg{background:#0f1117;border-radius:999px;height:4px;overflow:hidden;}
-    .tmpl-bar-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8);border-radius:999px;transition:width .6s ease;}
+.cell-total{
+  margin-top:5px;padding-top:4px;border-top:1px solid var(--border2);
+  font-size:0.68rem;color:var(--muted);display:flex;justify-content:space-between;
+}
+.cell-total-val{color:var(--text);font-weight:700;}
 
-    .tmpl-pct{font-size:0.7rem;color:#475569;margin-top:4px;text-align:right;}
+.cell-unsaved-dot{
+  position:absolute;top:6px;left:6px;
+  width:6px;height:6px;border-radius:50%;background:#f59e0b;
+}
 
-    /* ── CONTROLS ────────────────────────────────── */
-    .controls{
-      max-width:900px;margin:0 auto 12px;
-      display:flex;gap:8px;align-items:center;flex-wrap:wrap;
-    }
-    .ctrl-btn{
-      padding:7px 16px;border-radius:8px;border:none;
-      font-size:0.82rem;font-weight:600;cursor:pointer;transition:opacity .2s;
-    }
-    .ctrl-btn:hover{opacity:.82;}
-    .btn-clear{background:#ef4444;color:#fff;}
-    .btn-export{background:#22c55e;color:#fff;}
-    .btn-export-tmpl{background:#818cf8;color:#0f1117;}
-    .btn-filter-all{background:#334155;color:#cbd5e1;border:1px solid #475569;}
-    .btn-filter-all.active{background:#38bdf8;color:#0f1117;border-color:#38bdf8;}
+/* ─── DATE DETAIL PANEL ──────────────────── */
+#detail-panel{
+  max-width:960px;margin:0 auto 22px;
+  background:var(--bg3);border:1px solid var(--border2);border-radius:14px;
+  display:none;overflow:hidden;
+}
+.detail-header{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
+  padding:14px 20px;background:var(--bg2);border-bottom:1px solid var(--border2);
+}
+.detail-date-label{font-size:1rem;font-weight:800;color:var(--text);}
+.detail-status{font-size:0.75rem;}
+.saved-badge{color:#22c55e;background:#052e16;border-radius:999px;padding:5px 12px;font-weight:700;}
+.unsaved-badge{color:#f59e0b;background:#431407;border-radius:999px;padding:5px 12px;font-weight:700;}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.det-btn{
+  padding:8px 14px;border-radius:10px;border:none;
+  font-size:0.78rem;font-weight:800;cursor:pointer;transition:opacity .2s, transform .2s;
+}
+.det-btn:hover{opacity:.88;transform:translateY(-1px);}
+.btn-save-date{background:#22c55e;color:#fff;}
+.btn-del-date{background:#ef4444;color:#fff;}
+.btn-copy-excel{background:#0ea5e9;color:#fff;}
+.btn-copy-visual{background:#8b5cf6;color:#fff;}
+.btn-close-det{background:var(--bg3);border:1px solid var(--border2);color:var(--muted);}
 
-    .stats-badge{
-      margin-left:auto;background:#1e293b;border:1px solid #334155;
-      border-radius:8px;padding:5px 12px;font-size:0.78rem;color:#94a3b8;
-    }
-    .stats-badge span{color:#38bdf8;font-weight:700;}
+.detail-body{padding:18px 20px 20px;}
+.detail-type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px;}
+.det-type-card{
+  background:#0d1117;border-radius:16px;padding:18px 18px 16px;position:relative;
+  border:1px solid #263244;box-shadow:0 8px 24px rgba(0,0,0,.22);overflow:hidden;
+}
+.det-type-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;}
+.det-type-card.dv01::before{background:var(--dv01);}
+.det-type-card.pu01::before{background:var(--pu01);}
+.det-type-card.pu02::before{background:var(--pu02);}
+.det-type-name{font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
+.det-type-card.dv01 .det-type-name{color:var(--dv01);}
+.det-type-card.pu01 .det-type-name{color:var(--pu01);}
+.det-type-card.pu02 .det-type-name{color:var(--pu02);}
+.det-rows-val{font-size:1.9rem;font-weight:900;color:#f8fafc;line-height:1.05;}
+.det-rows-sub{font-size:0.8rem;color:#64748b;margin-top:4px;}
+.det-tmpl-list{margin-top:14px;border-top:1px solid #243041;padding-top:10px;display:grid;gap:8px;}
+.det-tmpl-item{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:12px;font-size:0.84rem;
+}
+.det-tmpl-name{font-family:'Courier New',monospace;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.det-tmpl-rows{font-weight:800;color:#f8fafc;text-align:right;}
+.det-grand-wrap{display:flex;justify-content:flex-end;padding-top:10px;border-top:1px solid var(--border2);font-size:.88rem;color:var(--muted);}
+.det-copy-preview{margin-top:14px;border-top:1px solid var(--border2);padding-top:14px;}
+.det-copy-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.det-copy-title{font-size:.86rem;font-weight:800;color:#e2e8f0;}
+.det-copy-sub{font-size:.74rem;color:var(--muted2);}
+.det-copy-box{width:100%;min-height:170px;background:#0b1220;color:#dbeafe;border:1px solid var(--border2);border-radius:12px;padding:12px 14px;font:700 .78rem/1.5 'Courier New',monospace;white-space:pre;overflow:auto;resize:vertical;}
+.det-copy-tip{font-size:.72rem;color:#94a3b8;}
 
-    /* ── SEARCH ──────────────────────────────────── */
-    .search-wrap{max-width:900px;margin:0 auto 12px;display:none;}
-    .search-input{
-      width:100%;background:#1e293b;border:1px solid #334155;
-      border-radius:8px;color:#e2e8f0;padding:9px 14px;font-size:0.86rem;
-      outline:none;transition:border-color .2s;
-    }
-    .search-input:focus{border-color:#38bdf8;}
-    .search-input::placeholder{color:#475569;}
+/* ─── SAVE ALL BANNER ────────────────────── */
+#save-banner{
+  max-width:960px;margin:0 auto 16px;
+  background:#1c1407;border:1px solid #78350f;border-radius:10px;
+  padding:12px 18px;display:none;
+  align-items:center;justify-content:space-between;gap:12px;
+}
+.save-banner-text{font-size:0.84rem;color:#fcd34d;}
+.save-banner-text span{font-weight:700;}
+.btn-save-all{background:var(--ok);color:#fff;padding:8px 18px;border-radius:8px;border:none;font-weight:700;font-size:0.84rem;cursor:pointer;}
+.btn-save-all:hover{opacity:.87;}
 
-    /* ── FILE DETAIL TABLE ───────────────────────── */
-    .table-wrap{
-      max-width:900px;margin:0 auto;border-radius:12px;overflow:hidden;
-      border:1px solid #1e293b;box-shadow:0 4px 24px rgba(0,0,0,.4);
-    }
-    table{width:100%;border-collapse:collapse;font-size:0.86rem;}
+/* ─── CONTROLS ───────────────────────────── */
+.controls{
+  max-width:960px;margin:0 auto 12px;
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+}
+.ctrl-btn{
+  padding:7px 14px;border-radius:8px;border:none;
+  font-size:0.8rem;font-weight:600;cursor:pointer;transition:opacity .2s;
+}
+.ctrl-btn:hover{opacity:.82;}
+.btn-clear{background:#ef4444;color:#fff;}
+.btn-export-files{background:#22c55e;color:#fff;}
+.btn-export-tmpl{background:#818cf8;color:#0b0f1a;}
+.btn-export-cal{background:var(--dv01);color:#0b0f1a;}
+.btn-reset-reg{background:#475569;color:#fff;}
+.stats-badge{
+  margin-left:auto;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:8px;padding:5px 12px;font-size:0.76rem;color:#94a3b8;
+}
+.stats-badge span{color:#38bdf8;font-weight:700;}
 
-    thead{background:#1e293b;}
-    thead th{
-      padding:12px 16px;text-align:left;font-size:0.72rem;
-      text-transform:uppercase;letter-spacing:.06em;color:#64748b;
-      font-weight:700;border-bottom:1px solid #334155;
-      cursor:pointer;user-select:none;white-space:nowrap;
-    }
-    thead th:hover{color:#38bdf8;}
-    thead th .sort-arrow{margin-left:3px;opacity:.4;font-size:0.72rem;}
-    thead th.sorted .sort-arrow{opacity:1;color:#38bdf8;}
+/* ─── SEARCH ─────────────────────────────── */
+.search-wrap{max-width:960px;margin:0 auto 12px;display:none;}
+.search-input{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:8px;color:var(--text);padding:9px 14px;font-size:0.84rem;outline:none;
+}
+.search-input:focus{border-color:#38bdf8;}
+.search-input::placeholder{color:var(--muted2);}
 
-    tbody tr{background:#0f1117;border-bottom:1px solid #1e293b;transition:background .15s;}
-    tbody tr:nth-child(even){background:#111827;}
-    tbody tr:hover{background:#1a2742;}
-    tbody td{padding:10px 16px;vertical-align:middle;}
+/* ─── TEMPLATE CARDS ─────────────────────── */
+#tmpl-section{max-width:960px;margin:0 auto 22px;display:none;}
+.tmpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;}
+.tmpl-card{
+  background:var(--bg3);border:1px solid var(--border2);border-radius:10px;
+  padding:14px 16px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+}
+.tmpl-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;}
+.tmpl-card:hover,.tmpl-card.active{border-color:#38bdf8;background:#1a2f4a;}
+.tmpl-id{font-family:'Courier New',monospace;font-size:0.74rem;color:#94a3b8;margin-bottom:8px;}
+.tmpl-id b{color:#38bdf8;}
+.tmpl-type-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.tmpl-type-pill{
+  font-size:0.64rem;font-weight:700;padding:1px 7px;border-radius:4px;
+  text-transform:uppercase;
+}
+.pill-dv01{background:#431407;color:var(--dv01);}
+.pill-pu01{background:#0c2a3f;color:var(--pu01);}
+.pill-pu02{background:#2e1065;color:var(--pu02);}
+.tmpl-stats-row{display:flex;gap:14px;}
+.tmpl-stat{text-align:center;}
+.tmpl-stat-val{font-size:1.3rem;font-weight:800;color:var(--text);}
+.tmpl-stat-lbl{font-size:0.62rem;color:var(--muted);margin-top:1px;}
+.tmpl-divider{width:1px;background:var(--border2);}
+.tmpl-bar-bg{background:var(--bg4);border-radius:999px;height:3px;overflow:hidden;margin-top:8px;}
+.tmpl-bar-fill{height:100%;border-radius:999px;transition:width .5s;}
 
-    /* Template group header row */
-    tbody tr.group-header{background:#161d2e !important;border-top:2px solid #1e293b;}
-    tbody tr.group-header td{
-      padding:8px 16px;font-size:0.72rem;font-weight:700;
-      text-transform:uppercase;letter-spacing:.06em;color:#64748b;
-    }
-    tbody tr.group-header .grp-tmpl{color:#38bdf8;}
-    tbody tr.group-header .grp-total{color:#818cf8;text-align:right;}
+/* ─── FILE TABLE ─────────────────────────── */
+.table-outer{max-width:960px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid var(--border);box-shadow:0 4px 24px rgba(0,0,0,.4);}
+table{width:100%;border-collapse:collapse;font-size:0.83rem;}
+thead{background:var(--bg3);}
+thead th{
+  padding:11px 14px;text-align:left;font-size:0.7rem;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--muted);font-weight:700;border-bottom:1px solid var(--border2);
+  cursor:pointer;user-select:none;white-space:nowrap;
+}
+thead th:hover{color:#38bdf8;}
+.sort-arrow{margin-left:3px;opacity:.4;font-size:.7rem;}
+thead th.sorted .sort-arrow{opacity:1;color:#38bdf8;}
+tbody tr{background:var(--bg4);border-bottom:1px solid var(--border);transition:background .15s;}
+tbody tr:nth-child(even){background:#111827;}
+tbody tr:hover{background:#1a2742;}
+tbody td{padding:9px 14px;vertical-align:middle;}
+tbody tr.grp-header{background:#141d2e !important;border-top:2px solid var(--border2);}
+tbody tr.grp-header td{padding:7px 14px;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);}
+.grp-tmpl-label{color:#38bdf8 !important;}
+.grp-total-label{color:#818cf8 !important;text-align:right;}
 
-    .col-num{color:#475569;font-size:0.75rem;width:44px;text-align:center;}
-    .col-tmpl{width:130px;}
+.col-n{width:40px;text-align:center;color:var(--muted2);font-size:0.72rem;}
+.col-tmpl{width:120px;}
+.tmpl-pill{
+  display:inline-block;padding:1px 7px;border-radius:4px;
+  font-size:0.67rem;font-weight:700;font-family:'Courier New',monospace;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:115px;
+}
+.col-type{width:68px;text-align:center;}
+.type-badge{
+  display:inline-block;padding:2px 8px;border-radius:5px;
+  font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+}
+.type-badge.dv01{background:#431407;color:var(--dv01);}
+.type-badge.pu01{background:#0c2a3f;color:var(--pu01);}
+.type-badge.pu02{background:#2e1065;color:var(--pu02);}
+.type-badge.unknown{background:#1e293b;color:#94a3b8;}
+.col-date{width:96px;font-size:0.76rem;color:#94a3b8;}
+.col-filename{font-family:'Courier New',monospace;color:var(--text);font-size:0.8rem;word-break:break-all;}
+.col-ext{width:60px;}
+.ext-badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:0.65rem;font-weight:700;text-transform:uppercase;}
+.ext-csv{background:#064e3b;color:#6ee7b7;}
+.ext-xlsx,.ext-xls{background:#1e3a5f;color:#7dd3fc;}
+.ext-txt{background:#374151;color:#d1d5db;}
+.ext-other{background:#3b0764;color:#d8b4fe;}
+.col-rows{width:100px;text-align:right;}
+.row-count{font-size:0.94rem;font-weight:700;color:#38bdf8;}
+.row-sub{font-size:0.64rem;color:var(--muted);}
+.col-status{width:72px;text-align:center;}
+.status-ok{display:inline-block;background:#052e16;color:#86efac;border-radius:999px;padding:1px 8px;font-size:0.65rem;font-weight:600;}
+.status-err{display:inline-block;background:#450a0a;color:#fca5a5;border-radius:999px;padding:1px 8px;font-size:0.65rem;font-weight:600;}
+.status-loading{display:inline-block;background:#1c1917;color:#a8a29e;border-radius:999px;padding:1px 8px;font-size:0.65rem;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+tfoot td{background:var(--bg3);padding:10px 14px;border-top:2px solid var(--border2);font-weight:700;color:#cbd5e1;}
+.total-rows{text-align:right;font-size:.95rem;color:#818cf8;}
 
-    .tmpl-pill{
-      display:inline-block;padding:2px 8px;border-radius:4px;
-      font-size:0.7rem;font-weight:700;font-family:'Courier New',monospace;
-      background:#0f2a3f;color:#38bdf8;border:1px solid #1e4a6e;
-      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px;
-    }
+#main-table-wrap{max-width:960px;margin:0 auto;display:none;}
+#empty-state{text-align:center;padding:48px 20px;color:var(--border2);font-size:.9rem;max-width:960px;margin:0 auto;display:none;}
+#empty-state .ei{font-size:2.6rem;margin-bottom:10px;display:block;}
 
-    .col-filename{font-family:'Courier New',monospace;color:#e2e8f0;font-size:0.82rem;word-break:break-all;}
-    .col-ext{width:66px;}
-    .ext-badge{
-      display:inline-block;padding:2px 7px;border-radius:4px;
-      font-size:0.68rem;font-weight:700;text-transform:uppercase;
-    }
-    .ext-csv{background:#064e3b;color:#6ee7b7;}
-    .ext-xlsx,.ext-xls{background:#1e3a5f;color:#7dd3fc;}
-    .ext-txt{background:#374151;color:#d1d5db;}
-    .ext-other{background:#3b0764;color:#d8b4fe;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
 
-    .col-rows{width:110px;text-align:right;}
-    .row-count{font-size:0.98rem;font-weight:700;color:#38bdf8;}
-    .row-sub{font-size:0.68rem;color:#475569;}
+/* ─── DATE FILTER + FILE HISTORY ───────── */
+.date-filter-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:0 auto 12px;max-width:960px;}
+.date-filter-info{font-size:.84rem;color:var(--muted);}
+.date-filter-info b{color:#e2e8f0;}
+.date-filter-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.filter-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #334155;background:#0f172a;border-radius:999px;padding:7px 12px;font-size:.76rem;color:#cbd5e1;}
+.btn-ghost{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px 12px;font-weight:700;font-size:.74rem;cursor:pointer;}
+.btn-ghost:hover{filter:brightness(1.08);}
+/* date copy preview styles are defined above */
 
-    .col-status{width:76px;text-align:center;}
-    .status-ok{display:inline-block;background:#052e16;color:#86efac;border-radius:999px;padding:2px 9px;font-size:0.68rem;font-weight:600;}
-    .status-err{display:inline-block;background:#450a0a;color:#fca5a5;border-radius:999px;padding:2px 9px;font-size:0.68rem;font-weight:600;}
-    .status-loading{display:inline-block;background:#1c1917;color:#a8a29e;border-radius:999px;padding:2px 9px;font-size:0.68rem;animation:pulse 1s infinite;}
-
-    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
-
-    tfoot td{background:#1e293b;padding:10px 16px;border-top:2px solid #334155;font-weight:700;color:#cbd5e1;}
-    .total-rows{text-align:right;font-size:0.98rem;color:#818cf8;}
-
-    /* filter indicator bar */
-    .filter-bar{
-      max-width:900px;margin:0 auto 10px;
-      background:#0d1f30;border:1px solid #1e4a6e;border-radius:8px;
-      padding:8px 14px;font-size:0.8rem;color:#7dd3fc;
-      display:none;align-items:center;gap:10px;
-    }
-    .filter-bar span{color:#38bdf8;font-weight:700;}
-    .filter-clear{
-      margin-left:auto;background:none;border:none;color:#64748b;
-      font-size:0.78rem;cursor:pointer;
-    }
-    .filter-clear:hover{color:#ef4444;}
-
-    #empty-state{
-      text-align:center;padding:50px 20px;color:#334155;
-      font-size:0.92rem;max-width:900px;margin:0 auto;display:none;
-    }
-    #empty-state .empty-icon{font-size:2.8rem;margin-bottom:10px;display:block;}
-
-    ::-webkit-scrollbar{width:6px;}
-    ::-webkit-scrollbar-track{background:#0f1117;}
-    ::-webkit-scrollbar-thumb{background:#334155;border-radius:3px;}
-  </style>
+/* ─── TOAST ──────────────────────────────── */
+#toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:#1e293b;border:1px solid var(--border2);border-radius:10px;
+  padding:10px 20px;font-size:0.84rem;color:var(--text);
+  transition:transform .3s ease,opacity .3s ease;opacity:0;z-index:9999;
+  white-space:nowrap;pointer-events:none;
+}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+</style>
 </head>
 <body>
 
-<h1>📊 (DEEPAK_KUMAR) CSV Row Counter</h1>
-<p class="subtitle">drop files </p>
+<!-- HEADER -->
+<div class="page-header">
+  <h1>📅 CSV Row Counter — Calendar Summary v7</h1>
+  <p>Auto-parses DV01 · PU01 · PU02 from filenames &nbsp;|&nbsp; Rejects duplicate files &nbsp;|&nbsp; Copy-ready per-date record cards &nbsp;|&nbsp; Monthly KPI cards can be saved and reused</p>
+</div>
 
 <!-- DROP ZONE -->
 <div id="drop-zone">
   <span class="drop-icon">📂</span>
-  <div class="drop-title">Drop your files here</div>
-  <div class="drop-hint">Supports .csv · .txt · .tsv · .xlsx · .xls &nbsp;|&nbsp; Multiple files at once</div>
+  <div class="drop-title">Drop DV01 / PU01 / PU02 files here</div>
+  <div class="drop-hint">
+    Filename format: <code style="color:#38bdf8">{template}_{DDMMYYYY}_{TYPE}.csv</code>
+    &nbsp;|&nbsp; .csv · .txt · .tsv · .xlsx · .xls
+  </div>
   <label class="browse-btn" for="file-input">Browse Files</label>
   <input type="file" id="file-input" multiple accept=".csv,.txt,.tsv,.xlsx,.xls"/>
 </div>
 
 <!-- PROGRESS -->
 <div id="progress-wrap">
-  <div class="progress-label" id="progress-label">Processing…</div>
-  <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  <div class="prog-label" id="prog-label">Processing…</div>
+  <div class="prog-bg"><div class="prog-fill" id="prog-fill"></div></div>
 </div>
 
-<!-- TEMPLATE SUMMARY SECTION -->
-<div id="template-section">
-  <div class="section-label">🗂 Template Summary — click a card to filter</div>
+<!-- SAVE BANNER -->
+<div id="save-banner">
+  <div class="save-banner-text">⚠️ You have <span id="unsaved-count">0</span> unsaved date(s). Save to persist across sessions.</div>
+  <button class="btn-save-all" onclick="saveAllToStorage()">💾 Save All</button>
+</div>
+
+<!-- GLOBAL STATS -->
+<div class="stats-head" id="stats-head">
+  <div class="stats-month-label">Monthly KPI cards for: <b id="stats-month-name">—</b> <span id="stats-month-source" style="margin-left:8px;color:var(--muted2);font-size:.72rem;"></span></div>
+  <div class="stats-actions">
+    <button class="stats-btn" onclick="saveCurrentMonthCards()">💾 Save Current Month Cards</button>
+  </div>
+</div>
+<div id="global-stats">
+  <div class="gstat dv01"><div class="gstat-val" id="gs-dv01">0</div><div class="gstat-lbl">DV01 Total Rows</div></div>
+  <div class="gstat pu01"><div class="gstat-val" id="gs-pu01">0</div><div class="gstat-lbl">PU01 Total Rows</div></div>
+  <div class="gstat pu02"><div class="gstat-val" id="gs-pu02">0</div><div class="gstat-lbl">PU02 Total Rows</div></div>
+  <div class="gstat total"><div class="gstat-val" id="gs-total">0</div><div class="gstat-lbl">Grand Total Rows</div></div>
+</div>
+
+<!-- CALENDAR -->
+<div id="calendar-section" style="display:none">
+  <div class="sec-title">📅 Calendar View — click any date to inspect</div>
+  <div id="calendar-wrap">
+    <div class="cal-header">
+      <button class="cal-nav-btn" onclick="calNav(-1)">‹ Prev</button>
+      <div>
+        <span class="cal-month-label" id="cal-month-label">March 2026</span>
+      </div>
+      <div class="cal-legend">
+        <div class="cal-leg-item"><div class="cal-leg-dot" style="background:var(--dv01)"></div>DV01</div>
+        <div class="cal-leg-item"><div class="cal-leg-dot" style="background:var(--pu01)"></div>PU01</div>
+        <div class="cal-leg-item"><div class="cal-leg-dot" style="background:var(--pu02)"></div>PU02</div>
+        <div class="cal-leg-item"><div class="cal-leg-dot" style="background:#f59e0b"></div>Unsaved</div>
+      </div>
+      <button class="cal-nav-btn" onclick="calNav(1)">Next ›</button>
+    </div>
+    <div class="cal-grid-header">
+      <div class="cal-dow">Sun</div><div class="cal-dow">Mon</div>
+      <div class="cal-dow">Tue</div><div class="cal-dow">Wed</div>
+      <div class="cal-dow">Thu</div><div class="cal-dow">Fri</div>
+      <div class="cal-dow">Sat</div>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+</div>
+
+<!-- DATE DETAIL PANEL -->
+<div id="detail-panel">
+  <div class="detail-header">
+    <div>
+      <div class="detail-date-label" id="det-date-label">—</div>
+    </div>
+    <div class="detail-actions">
+      <span class="detail-status" id="det-status-badge"></span>
+      <button class="det-btn btn-copy-excel" onclick="copySelectedDateExcel()">📋 Copy Excel</button>
+      <button class="det-btn btn-copy-visual" onclick="copySelectedDateVisual()">🧾 Copy Visual</button>
+      <button class="det-btn btn-save-date" onclick="saveDateToStorage(selectedDate)">💾 Save Date</button>
+      <button class="det-btn btn-del-date" onclick="deleteDateFromStorage(selectedDate)">🗑 Delete Saved</button>
+      <button class="det-btn btn-close-det" onclick="closeDetail()">✕</button>
+    </div>
+  </div>
+  <div class="detail-body">
+    <div class="detail-type-grid" id="det-type-grid"></div>
+    <div id="det-template-break"></div>
+    <div id="det-copy-preview" class="det-copy-preview"></div>
+  </div>
+</div>
+
+<!-- TEMPLATE SECTION -->
+<div id="tmpl-section">
+  <div class="sec-title">🗂 Template Summary</div>
   <div class="tmpl-grid" id="tmpl-grid"></div>
-</div>
-
-<!-- FILTER BAR -->
-<div class="filter-bar" id="filter-bar">
-  Showing files for template: <span id="filter-tmpl-label"></span>
-  <button class="filter-clear" onclick="clearFilter()">✕ Clear Filter</button>
-</div>
-
-<!-- SEARCH -->
-<div class="search-wrap" id="search-wrap">
-  <input class="search-input" id="search-input" type="text" placeholder="🔍  Search by file name or template ID…"/>
 </div>
 
 <!-- CONTROLS -->
 <div class="controls" id="controls" style="display:none">
-  <button class="ctrl-btn btn-filter-all active" id="btn-all" onclick="clearFilter()">All Files</button>
-  <button class="ctrl-btn btn-sort" onclick="sortByCol('rows')">⇅ Sort by Rows</button>
-  <button class="ctrl-btn btn-export" onclick="exportCSV()">⬇ Export Files CSV</button>
-  <button class="ctrl-btn btn-export-tmpl" onclick="exportTemplateSummary()">⬇ Export Template Summary</button>
-  <button class="ctrl-btn btn-clear" onclick="clearAll()">✕ Clear All</button>
-  <div class="stats-badge" id="stats-badge">
-    Templates: <span id="st-templates">0</span> &nbsp;|&nbsp;
+  <button class="ctrl-btn btn-export-files" onclick="exportFileCSV()">⬇ Files CSV</button>
+  <button class="ctrl-btn btn-export-tmpl" onclick="exportTemplateCSV()">⬇ Templates CSV</button>
+  <button class="ctrl-btn btn-export-cal" onclick="exportCalendarCSV()">⬇ Calendar CSV</button>
+  <button class="ctrl-btn btn-reset-reg" onclick="resetDuplicateRegistry()">🧹 Reset Duplicate Registry</button>
+  <button class="ctrl-btn btn-clear" onclick="clearAll()">✕ Clear Session</button>
+  <div class="stats-badge">
+    Templates: <span id="st-tmpl">0</span> &nbsp;|&nbsp;
     Files: <span id="st-files">0</span> &nbsp;|&nbsp;
-    Total Rows: <span id="st-rows">0</span>
+    Rows: <span id="st-rows">0</span>
   </div>
 </div>
 
-<!-- FILE TABLE -->
-<div id="main-content" style="display:none">
-  <div class="section-label" style="max-width:900px;margin:0 auto 10px;">📄 File Detail</div>
+<!-- SEARCH -->
+<div class="search-wrap" id="search-wrap">
+  <input class="search-input" id="search-input" placeholder="🔍  Search file name, template or date…"/>
+</div>
 
-  <div class="table-wrap" id="table-wrap">
-    <table id="result-table">
+<!-- FILE TABLE -->
+<div id="date-filter-bar" class="date-filter-bar" style="display:none">
+  <div class="date-filter-info">Showing selected date records for <b id="active-date-label">—</b></div>
+  <div class="date-filter-actions">
+    <span class="filter-chip" id="active-date-chip">All uploaded files</span>
+    <button class="btn-ghost" onclick="clearDateFilter()">Show All Files</button>
+  </div>
+</div>
+<div id="main-table-wrap">
+  <div class="sec-title">📄 File Detail</div>
+  <div class="table-outer">
+    <table>
       <thead>
         <tr>
-          <th class="col-num">#</th>
-          <th class="col-tmpl" onclick="sortByCol('tmpl')">Template <span class="sort-arrow" id="arrow-tmpl">↕</span></th>
-          <th onclick="sortByCol('name')">File Name <span class="sort-arrow" id="arrow-name">↕</span></th>
-          <th class="col-ext">Type</th>
-          <th class="col-rows" onclick="sortByCol('rows')">Data Rows <span class="sort-arrow" id="arrow-rows">↕</span></th>
+          <th class="col-n">#</th>
+          <th class="col-tmpl" onclick="sortBy('tmpl')">Template <span class="sort-arrow" id="arr-tmpl">↕</span></th>
+          <th class="col-type" onclick="sortBy('type')">Type <span class="sort-arrow" id="arr-type">↕</span></th>
+          <th class="col-date" onclick="sortBy('date')">Date <span class="sort-arrow" id="arr-date">↕</span></th>
+          <th onclick="sortBy('name')">File Name <span class="sort-arrow" id="arr-name">↕</span></th>
+          <th class="col-ext">Ext</th>
+          <th class="col-rows" onclick="sortBy('rows')">Rows <span class="sort-arrow" id="arr-rows">↕</span></th>
           <th class="col-status">Status</th>
         </tr>
       </thead>
-      <tbody id="result-body"></tbody>
+      <tbody id="tbody"></tbody>
       <tfoot>
         <tr>
-          <td colspan="4" style="color:#64748b;font-size:0.78rem;">Grand Total</td>
-          <td class="total-rows" id="total-rows">0 rows</td>
+          <td colspan="6" style="color:var(--muted);font-size:.76rem;">Grand Total</td>
+          <td class="total-rows" id="grand-total">0</td>
           <td></td>
         </tr>
       </tfoot>
@@ -303,426 +523,1083 @@
   </div>
 </div>
 
-<div id="empty-state">
-  <span class="empty-icon">🔎</span>
-  No files match your search.
-</div>
+<div id="empty-state"><span class="ei">🔎</span>No files match your search.</div>
+<div id="toast"></div>
 
 <script>
-/* ═══════════════════════════════════════════════════
-   STATE
-══════════════════════════════════════════════════ */
-let allResults = [];  // { id, name, ext, template, rows, status, error }
-let sortCol    = null;
-let sortDir    = 1;
-let activeTemplate = null;   // null = show all
+/* ═════════════════════════════════════════════════════════════
+   CONSTANTS & STATE
+═════════════════════════════════════════════════════════════ */
+const TYPES   = ['DV01','PU01','PU02'];
+const TYPE_RE = /\b(DV\d{2}|PU\d{2})\b/i;
+const DATE_RE = /\b(\d{2})(\d{2})(\d{4})\b/;   // DDMMYYYY
+const LS_KEY  = 'csv_calendar_v6_dates';
+const LS_MONTH_CARD_KEY = 'csv_calendar_v6_month_cards';
+const LS_FILE_REG_KEY   = 'csv_calendar_v6_file_registry';
+const LS_FILE_HISTORY_KEY = 'csv_calendar_v6_file_history';
+const DEFAULT_MONTH_CARDS = {
+  '2026-03': { DV01:2447429, PU01:2517124, PU02:7146500, GRAND:12111053 }
+};
 
-const PALETTE = [
-  '#38bdf8','#818cf8','#34d399','#f472b6','#fb923c',
-  '#a78bfa','#4ade80','#facc15','#f87171','#2dd4bf'
-];
+const TYPE_COLOR = { DV01:'#f59e0b', PU01:'#38bdf8', PU02:'#a78bfa' };
+const PALETTE = ['#38bdf8','#818cf8','#34d399','#f472b6','#fb923c','#a78bfa','#4ade80','#facc15','#f87171','#2dd4bf'];
 
-function getColor(idx){ return PALETTE[idx % PALETTE.length]; }
+let allResults  = [];      // session files
+let sortCol     = null;
+let sortDir     = 1;
+let calYear     = new Date().getFullYear();
+let calMonth    = new Date().getMonth();  // 0-indexed
+let selectedDate= null;    // 'YYYY-MM-DD'
+// savedData[dateKey] = { DV01:{rows,files,templates:{tmplId:{rows,files}}}, PU01:{...}, PU02:{...} }
+let savedData   = {};
+// sessionData[dateKey] = same structure, built from allResults
+let sessionData = {};
+let monthlyCards = {};
+let processedFileRegistry = {};
+let savedFileHistory = {};
 
-/* ═══════════════════════════════════════════════════
-   TEMPLATE EXTRACTION
-══════════════════════════════════════════════════ */
-function extractTemplate(filename){
-  // Strip extension first
-  const noExt = filename.replace(/\.[^.]+$/, '');
-  const parts  = noExt.split('_');
-  return parts[0] || 'UNKNOWN';
+/* ─── Load from localStorage ──────────────── */
+function loadStorage(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw) savedData = JSON.parse(raw);
+  }catch(e){ savedData = {}; }
+  try{
+    const raw = localStorage.getItem(LS_MONTH_CARD_KEY);
+    monthlyCards = raw ? JSON.parse(raw) : {};
+  }catch(e){ monthlyCards = {}; }
+  monthlyCards = Object.assign({}, DEFAULT_MONTH_CARDS, monthlyCards || {});
+  try{
+    const raw = localStorage.getItem(LS_FILE_REG_KEY);
+    processedFileRegistry = raw ? JSON.parse(raw) : {};
+  }catch(e){ processedFileRegistry = {}; }
+  try{
+    const raw = localStorage.getItem(LS_FILE_HISTORY_KEY);
+    savedFileHistory = raw ? JSON.parse(raw) : {};
+  }catch(e){ savedFileHistory = {}; }
+}
+function writeStorage(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(savedData)); }catch(e){}
+  try{ localStorage.setItem(LS_MONTH_CARD_KEY, JSON.stringify(monthlyCards)); }catch(e){}
+  try{ localStorage.setItem(LS_FILE_REG_KEY, JSON.stringify(processedFileRegistry)); }catch(e){}
+  try{ localStorage.setItem(LS_FILE_HISTORY_KEY, JSON.stringify(savedFileHistory)); }catch(e){}
+}
+loadStorage();
+
+/* ═════════════════════════════════════════════════════════════
+   FILENAME PARSING
+═════════════════════════════════════════════════════════════ */
+function normalizeBaseFilename(name){
+  return String(name||'')
+    .replace(/\.[^.]+$/,'')
+    .replace(/\s+\(\d+\)$/,'')
+    .trim();
 }
 
-/* ═══════════════════════════════════════════════════
-   DROP ZONE
-══════════════════════════════════════════════════ */
+function parseFilename(name){
+  const noExt = normalizeBaseFilename(name);
+  const parts = noExt.split('_').map(p=>p.trim()).filter(Boolean);
+
+  const template = parts[0] || 'UNKNOWN';
+
+  let dateKey = null;
+  for(const p of parts){
+    const m = p.match(/^(\d{2})(\d{2})(\d{4})$/);
+    if(m){
+      const [,dd,mm,yyyy] = m;
+      dateKey = `${yyyy}-${mm}-${dd}`;
+      break;
+    }
+  }
+
+  let fileType = 'UNKNOWN';
+  for(const p of parts){
+    const cleaned = p.replace(/\s+\(\d+\)$/,'').trim().toUpperCase();
+    if(/^(DV|PU)\d{2}$/.test(cleaned)){
+      fileType = cleaned;
+      break;
+    }
+  }
+  if(fileType==='UNKNOWN'){
+    const fallback = noExt.toUpperCase().match(/\b(DV\d{2}|PU\d{2})\b/);
+    if(fallback) fileType = fallback[1];
+  }
+
+  return { template, dateKey, fileType };
+}
+
+function fileSignature(file){
+  return `${file.name.toLowerCase()}__${file.size||0}__${file.lastModified||0}`;
+}
+function historySignature(row){
+  return row.fileKey || `${String(row.name||'').toLowerCase()}__${row.dateKey||''}__${row.fileType||''}__${row.template||''}__${row.rows||0}`;
+}
+function snapshotFileEntry(row, source='session'){
+  return {
+    id: row.id || Date.now() + Math.random(),
+    name: row.name || '',
+    ext: row.ext || '',
+    template: row.template || 'UNKNOWN',
+    dateKey: row.dateKey || null,
+    fileType: row.fileType || 'UNKNOWN',
+    fileKey: row.fileKey || historySignature(row),
+    rows: Number(row.rows||0),
+    status: row.status || 'ok',
+    error: row.error || null,
+    size: row.size || 0,
+    lastModified: row.lastModified || 0,
+    source,
+    savedAt: new Date().toISOString()
+  };
+}
+function upsertSavedFileHistory(dateKey, rows){
+  if(!dateKey || !rows || !rows.length) return;
+  const existing = Array.isArray(savedFileHistory[dateKey]) ? savedFileHistory[dateKey] : [];
+  const map = {};
+  existing.forEach(item => map[historySignature(item)] = snapshotFileEntry(item, item.source || 'saved'));
+  rows.forEach(item => {
+    const snap = snapshotFileEntry(item, 'saved');
+    map[historySignature(snap)] = snap;
+  });
+  savedFileHistory[dateKey] = Object.values(map).sort((a,b)=>{
+    const t = String(a.fileType||'').localeCompare(String(b.fileType||''));
+    if(t!==0) return t;
+    return String(a.name||'').localeCompare(String(b.name||''));
+  });
+}
+function mergeDateFiles(dateKey){
+  const saved = Array.isArray(savedFileHistory[dateKey]) ? savedFileHistory[dateKey].map(r=>snapshotFileEntry(r, r.source || 'saved')) : [];
+  const session = allResults.filter(r => (r.dateKey||null)===dateKey).map(r=>snapshotFileEntry(r, 'session'));
+  const map = {};
+  saved.forEach(r => map[historySignature(r)] = r);
+  session.forEach(r => map[historySignature(r)] = r);
+  return Object.values(map).sort((a,b)=>{
+    const t = String(a.fileType||'').localeCompare(String(b.fileType||''));
+    if(t!==0) return t;
+    return String(a.name||'').localeCompare(String(b.name||''));
+  });
+}
+function monthKeyFromDateKey(dateKey){
+  return dateKey ? dateKey.slice(0,7) : null;
+}
+function activeMonthKey(){
+  return `${calYear}-${String(calMonth+1).padStart(2,'0')}`;
+}
+function formatMonthKey(monthKey){
+  if(!monthKey) return '—';
+  const [y,m] = monthKey.split('-').map(Number);
+  return `${MONTH_NAMES[m-1]} ${y}`;
+}
+function calculateMonthTotals(monthKey){
+  const totals = { DV01:0, PU01:0, PU02:0, GRAND:0 };
+  for(const dk of allDateKeys()){
+    if(!dk.startsWith(monthKey)) continue;
+    const md = mergedDateData(dk);
+    for(const tp of TYPES){
+      const v = md[tp]?.rows || 0;
+      totals[tp] += v;
+      totals.GRAND += v;
+    }
+  }
+  return totals;
+}
+function monthCardData(monthKey){
+  return monthlyCards[monthKey] || calculateMonthTotals(monthKey);
+}
+function saveCurrentMonthCards(){
+  const key = activeMonthKey();
+  const totals = calculateMonthTotals(key);
+  monthlyCards[key] = totals;
+  writeStorage();
+  renderGlobalStats();
+  showToast(`💾 Saved KPI cards for ${formatMonthKey(key)}`);
+}
+function resetDuplicateRegistry(){
+  if(!confirm('Reset duplicate registry? This will allow previously uploaded files to be uploaded again.')) return;
+  processedFileRegistry = {};
+  writeStorage();
+  showToast('🧹 Duplicate registry reset.');
+}
+
+/* ═════════════════════════════════════════════════════════════
+   DROP / FILE HANDLING
+═════════════════════════════════════════════════════════════ */
 const zone      = document.getElementById('drop-zone');
 const fileInput = document.getElementById('file-input');
-
-zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('dragover'); });
 zone.addEventListener('dragleave', ()=> zone.classList.remove('dragover'));
-zone.addEventListener('drop', e => {
-  e.preventDefault(); zone.classList.remove('dragover');
-  handleFiles([...e.dataTransfer.files]);
-});
+zone.addEventListener('drop', e=>{ e.preventDefault(); zone.classList.remove('dragover'); handleFiles([...e.dataTransfer.files]); });
 fileInput.addEventListener('change', ()=> handleFiles([...fileInput.files]));
 
-/* ═══════════════════════════════════════════════════
-   FILE HANDLING
-══════════════════════════════════════════════════ */
 async function handleFiles(files){
   if(!files.length) return;
-  const supported = files.filter(f => /\.(csv|txt|tsv|xlsx|xls)$/i.test(f.name));
-  if(!supported.length){ alert('No supported files (.csv .txt .tsv .xlsx .xls)'); return; }
+  const supported = files.filter(f=>/\.(csv|txt|tsv|xlsx|xls)$/i.test(f.name));
+  if(!supported.length){ showToast('⚠️ No supported files found'); return; }
 
-  const progWrap  = document.getElementById('progress-wrap');
-  const progFill  = document.getElementById('progress-fill');
-  const progLabel = document.getElementById('progress-label');
-  progWrap.style.display = 'block';
-  progFill.style.width   = '0%';
+  const existingNames = new Set(allResults.map(r => r.name.toLowerCase()));
+  const storedNames = new Set(Object.values(processedFileRegistry).map(r => (r.name||'').toLowerCase()));
+  const batchKeys = new Set();
+  const batchNames = new Set();
+  const acceptedFiles = [];
+  const acceptedEntries = [];
+  const rejected = [];
 
-  const newEntries = supported.map((f, i)=>({
-    id      : Date.now() + i,
-    name    : f.name,
-    ext     : f.name.split('.').pop().toLowerCase(),
-    template: extractTemplate(f.name),
-    rows    : null,
-    status  : 'loading',
-    error   : null
-  }));
-  allResults.push(...newEntries);
-  showControls();
+  for(const f of supported){
+    const sig = fileSignature(f);
+    const lowerName = f.name.toLowerCase();
+    const duplicate = batchKeys.has(sig) || batchNames.has(lowerName) || existingNames.has(lowerName) || storedNames.has(lowerName) || !!processedFileRegistry[sig];
+    if(duplicate){
+      rejected.push(f.name);
+      continue;
+    }
+    batchKeys.add(sig);
+    batchNames.add(lowerName);
+    const parsed = parseFilename(f.name);
+    acceptedFiles.push(f);
+    acceptedEntries.push({
+      id: Date.now() + acceptedEntries.length,
+      name: f.name,
+      ext: f.name.split('.').pop().toLowerCase(),
+      ...parsed,
+      fileKey: sig,
+      rows: null,
+      status: 'loading',
+      error: null
+    });
+    processedFileRegistry[sig] = {
+      name: f.name,
+      size: f.size || 0,
+      lastModified: f.lastModified || 0,
+      acceptedAt: new Date().toISOString(),
+      dateKey: parsed.dateKey || null,
+      fileType: parsed.fileType || 'UNKNOWN'
+    };
+  }
+
+  writeStorage();
+
+  if(rejected.length){
+    const sample = rejected.slice(0,3).join(', ');
+    showToast(`🚫 Duplicate file(s) rejected: ${rejected.length}${sample ? ' — ' + sample : ''}`);
+  }
+  if(!acceptedFiles.length){
+    fileInput.value='';
+    return;
+  }
+
+  const pw = document.getElementById('progress-wrap');
+  const pf = document.getElementById('prog-fill');
+  const pl = document.getElementById('prog-label');
+  pw.style.display='block'; pf.style.width='0%';
+
+  allResults.push(...acceptedEntries);
+  showUI();
   renderAll();
 
-  for(let i = 0; i < supported.length; i++){
-    const f     = supported[i];
-    const entry = newEntries[i];
-    progLabel.textContent = `Processing ${i+1} / ${supported.length}: ${f.name}`;
-    progFill.style.width  = `${Math.round((i / supported.length)*100)}%`;
+  for(let i=0;i<acceptedFiles.length;i++){
+    pl.textContent=`Processing ${i+1}/${acceptedFiles.length}: ${acceptedFiles[i].name}`;
+    pf.style.width=`${Math.round(i/acceptedFiles.length*100)}%`;
     try{
-      entry.rows   = await countRows(f);
-      entry.status = 'ok';
+      acceptedEntries[i].rows   = await countRows(acceptedFiles[i]);
+      acceptedEntries[i].status = 'ok';
     }catch(err){
-      entry.rows   = 0;
-      entry.status = 'error';
-      entry.error  = err.message;
+      acceptedEntries[i].rows   = 0;
+      acceptedEntries[i].status = 'error';
+      acceptedEntries[i].error  = err.message;
     }
     renderAll();
   }
 
-  progFill.style.width    = '100%';
-  progLabel.textContent   = `✅ Done — ${supported.length} file(s) processed.`;
-  setTimeout(()=>{ progWrap.style.display='none'; }, 2200);
-  fileInput.value = '';
+  pf.style.width='100%';
+  pl.textContent=`✅ Done — ${acceptedFiles.length} new file(s) processed.`;
+  setTimeout(()=>{ pw.style.display='none'; }, 2000);
+
+  const dates = acceptedEntries.filter(e=>e.dateKey).map(e=>e.dateKey).sort();
+  if(dates.length){
+    const [y,m] = dates[0].split('-').map(Number);
+    calYear = y; calMonth = m-1;
+  }
+
+  fileInput.value='';
+  renderAll();
 }
 
-/* ═══════════════════════════════════════════════════
+/* ═════════════════════════════════════════════════════════════
    COUNT ROWS
-══════════════════════════════════════════════════ */
+═════════════════════════════════════════════════════════════ */
 function countRows(file){
-  return new Promise((resolve, reject)=>{
+  return new Promise((res,rej)=>{
     const ext = file.name.split('.').pop().toLowerCase();
     if(['xlsx','xls'].includes(ext)){
-      if(typeof XLSX === 'undefined'){ reject(new Error('SheetJS not loaded')); return; }
-      const reader = new FileReader();
-      reader.onload = e => {
+      if(typeof XLSX==='undefined'){ rej(new Error('SheetJS not loaded')); return; }
+      const r=new FileReader();
+      r.onload=e=>{
         try{
-          const wb   = XLSX.read(new Uint8Array(e.target.result),{type:'array'});
-          const ws   = wb.Sheets[wb.SheetNames[0]];
-          const json = XLSX.utils.sheet_to_json(ws,{header:1});
-          const total = json.filter(r=>r.length>0).length;
-          resolve(Math.max(0, total - 1));
-        }catch(err){ reject(err); }
+          const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+          const ws=wb.Sheets[wb.SheetNames[0]];
+          const rows=XLSX.utils.sheet_to_json(ws,{header:1}).filter(r=>r.length>0);
+          res(Math.max(0,rows.length-1));
+        }catch(e){rej(e);}
       };
-      reader.onerror = ()=> reject(new Error('Read error'));
-      reader.readAsArrayBuffer(file);
-    } else {
-      const reader = new FileReader();
-      reader.onload = e => {
+      r.onerror=()=>rej(new Error('Read error'));
+      r.readAsArrayBuffer(file);
+    }else{
+      const r=new FileReader();
+      r.onload=e=>{
         try{
-          const lines    = e.target.result.split(/\r\n|\r|\n/);
-          const nonEmpty = lines.filter((l,idx)=> !(idx===lines.length && l.trim()===''));
-          resolve(Math.max(0, nonEmpty.length - 1));
-        }catch(err){ reject(err); }
+          const lines=e.target.result.split(/\r\n|\r|\n/);
+          const ne=lines.filter((l,i)=>!(i===lines.length-1&&l.trim()===''));
+          res(Math.max(0,ne.length-1));
+        }catch(e){rej(e);}
       };
-      reader.onerror = ()=> reject(new Error('Read error'));
-      reader.readAsText(file);
+      r.onerror=()=>rej(new Error('Read error'));
+      r.readAsText(file);
     }
   });
 }
 
-/* ═══════════════════════════════════════════════════
+/* ═════════════════════════════════════════════════════════════
+   BUILD SESSION DATA  (date × type × template aggregation)
+═════════════════════════════════════════════════════════════ */
+function buildSessionData(){
+  sessionData = {};
+  for(const r of allResults){
+    if(!r.dateKey || r.status!=='ok') continue;
+    if(!sessionData[r.dateKey]) sessionData[r.dateKey]={};
+    const d = sessionData[r.dateKey];
+    if(!d[r.fileType]) d[r.fileType]={rows:0,files:0,templates:{}};
+    const t = d[r.fileType];
+    t.rows  += (r.rows||0);
+    t.files += 1;
+    if(!t.templates[r.template]) t.templates[r.template]={rows:0,files:0};
+    t.templates[r.template].rows  += (r.rows||0);
+    t.templates[r.template].files += 1;
+  }
+}
+
+/* Merge saved + session for a date */
+function mergedDateData(dateKey){
+  const s = savedData[dateKey]  || {};
+  const d = sessionData[dateKey]|| {};
+  const result = {};
+  const allTypes = new Set([...Object.keys(s),...Object.keys(d)]);
+  for(const tp of allTypes){
+    const sv = s[tp]||{rows:0,files:0,templates:{}};
+    const dv = d[tp]||{rows:0,files:0,templates:{}};
+    // session overrides saved for same templates
+    const allTmpls = new Set([...Object.keys(sv.templates||{}),...Object.keys(dv.templates||{})]);
+    const templates = {};
+    for(const tm of allTmpls){
+      // if session has this template, use session (fresh upload)
+      if(dv.templates[tm]) templates[tm] = dv.templates[tm];
+      else templates[tm] = sv.templates[tm];
+    }
+    const totalRows = Object.values(templates).reduce((a,t)=>a+t.rows,0);
+    const totalFiles= Object.values(templates).reduce((a,t)=>a+t.files,0);
+    result[tp]={rows:totalRows,files:totalFiles,templates};
+  }
+  return result;
+}
+
+/* All date keys that have any data (saved or session) */
+function allDateKeys(){
+  return new Set([...Object.keys(savedData),...Object.keys(sessionData)]);
+}
+
+/* ═════════════════════════════════════════════════════════════
    RENDER ALL
-══════════════════════════════════════════════════ */
+═════════════════════════════════════════════════════════════ */
 function renderAll(){
+  buildSessionData();
+  renderGlobalStats();
+  renderCalendar();
   renderTemplateCards();
   renderTable();
   updateStats();
+  renderSaveBanner();
+  if(selectedDate) renderDetailPanel(selectedDate);
 }
 
-/* ─── Template Cards ──────────────────────────── */
-function renderTemplateCards(){
-  const tmplMap = buildTemplateMap(allResults);
-  const tmplSec = document.getElementById('template-section');
-  const grid    = document.getElementById('tmpl-grid');
+/* ─── Global Stats ────────────────────────── */
+function renderGlobalStats(){
+  const gs = document.getElementById('global-stats');
+  const head = document.getElementById('stats-head');
+  const monthKey = activeMonthKey();
+  const totals = monthCardData(monthKey);
+  const source = monthlyCards[monthKey] ? 'saved month card' : 'live from uploaded/saved dates';
 
-  if(tmplMap.size === 0){ tmplSec.style.display='none'; return; }
-  tmplSec.style.display = 'block';
-  grid.innerHTML = '';
+  document.getElementById('stats-month-name').textContent = formatMonthKey(monthKey);
+  document.getElementById('stats-month-source').textContent = `(${source})`;
+  document.getElementById('gs-dv01').textContent = (totals.DV01||0).toLocaleString();
+  document.getElementById('gs-pu01').textContent = (totals.PU01||0).toLocaleString();
+  document.getElementById('gs-pu02').textContent = (totals.PU02||0).toLocaleString();
+  document.getElementById('gs-total').textContent = (totals.GRAND||0).toLocaleString();
 
-  const maxRows = Math.max(...[...tmplMap.values()].map(t=>t.totalRows), 1);
-  let idx = 0;
+  const hasAnything = Object.keys(savedData).length>0 || Object.keys(sessionData).length>0 || !!monthlyCards[monthKey];
+  gs.style.display = hasAnything ? 'flex' : 'none';
+  head.style.display = hasAnything ? 'flex' : 'none';
+}
 
-  [...tmplMap.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([tmpl, data])=>{
-    const color   = getColor(idx++);
-    const pct     = Math.round((data.totalRows / maxRows)*100);
-    const isActive= activeTemplate === tmpl;
-
-    const card = document.createElement('div');
-    card.className = 'tmpl-card' + (isActive?' active':'');
-    card.style.setProperty('--c', color);
-    card.style.cssText += `--c:${color}`;
-    // Override the left bar color dynamically
-    card.innerHTML = `
-      <style>.tmpl-card[data-tmpl="${escHtml(tmpl)}"]::before{background:${color};}</style>
-      <div class="tmpl-id">Template: <span style="color:${color}">${escHtml(tmpl)}</span></div>
-      <div class="tmpl-stats">
-        <div>
-          <div class="tmpl-stat-val">${data.fileCount}</div>
-          <div class="tmpl-stat-lbl">Files</div>
-        </div>
-        <div class="tmpl-divider"></div>
-        <div>
-          <div class="tmpl-stat-val rows-val" style="color:${color}">${data.totalRows.toLocaleString()}</div>
-          <div class="tmpl-stat-lbl">Total Rows</div>
-        </div>
-        <div class="tmpl-divider"></div>
-        <div>
-          <div class="tmpl-stat-val" style="font-size:1rem;color:#94a3b8">${data.doneCount}/${data.fileCount}</div>
-          <div class="tmpl-stat-lbl">Processed</div>
-        </div>
-      </div>
-      <div class="tmpl-bar-wrap">
-        <div class="tmpl-bar-bg">
-          <div class="tmpl-bar-fill" style="width:${pct}%;background:${color};"></div>
-        </div>
-        <div class="tmpl-pct">${pct}% of max template rows</div>
-      </div>`;
-    card.dataset.tmpl = tmpl;
-    card.addEventListener('click', ()=> filterByTemplate(tmpl));
-    grid.appendChild(card);
+/* ─── Save Banner ─────────────────────────── */
+function renderSaveBanner(){
+  const unsaved = Object.keys(sessionData).filter(dk=>{
+    // any session key not fully saved
+    return Object.keys(sessionData[dk]).length>0;
   });
+  const banner = document.getElementById('save-banner');
+  if(unsaved.length>0){
+    document.getElementById('unsaved-count').textContent=unsaved.length;
+    banner.style.display='flex';
+  } else {
+    banner.style.display='none';
+  }
 }
 
-function buildTemplateMap(results){
-  const map = new Map();
-  results.forEach(r=>{
-    if(!map.has(r.template)){
-      map.set(r.template,{ totalRows:0, fileCount:0, doneCount:0 });
+/* ═════════════════════════════════════════════════════════════
+   CALENDAR
+═════════════════════════════════════════════════════════════ */
+const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function renderCalendar(){
+  const calSection = document.getElementById('calendar-section');
+  if(allDateKeys().size===0 && allResults.length===0){ calSection.style.display='none'; return; }
+  calSection.style.display='block';
+  document.getElementById('calendar-wrap').style.display='block';
+  document.getElementById('cal-month-label').textContent=`${MONTH_NAMES[calMonth]} ${calYear}`;
+
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML='';
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const daysInPrev  = new Date(calYear, calMonth, 0).getDate();
+  const today = new Date();
+  const todayKey = toDateKey(today);
+
+  // leading empty cells (prev month)
+  for(let i=0;i<firstDay;i++){
+    const d = daysInPrev - firstDay + 1 + i;
+    const cell = makeCalCell(d, true, null, false, false);
+    grid.appendChild(cell);
+  }
+
+  for(let d=1;d<=daysInMonth;d++){
+    const dk = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dk===todayKey;
+    const merged  = mergedDateData(dk);
+    const hasData = Object.keys(merged).length>0;
+    const isUnsaved = !!sessionData[dk] && Object.keys(sessionData[dk]).length>0;
+    const isSelected = dk===selectedDate;
+    const cell = makeCalCell(d, false, dk, isToday, isSelected, hasData, merged, isUnsaved);
+    grid.appendChild(cell);
+  }
+
+  // trailing cells
+  const total = firstDay + daysInMonth;
+  const trailing = total%7===0 ? 0 : 7-(total%7);
+  for(let i=1;i<=trailing;i++){
+    const cell = makeCalCell(i, true, null, false, false);
+    grid.appendChild(cell);
+  }
+}
+
+function makeCalCell(dayNum, otherMonth, dateKey, isToday, isSelected, hasData=false, merged={}, isUnsaved=false){
+  const cell = document.createElement('div');
+  let cls = 'cal-cell';
+  if(otherMonth)  cls += ' other-month';
+  if(isToday)     cls += ' today';
+  if(isSelected)  cls += ' selected';
+  if(hasData)     cls += ' has-data';
+  cell.className = cls;
+  if(dateKey && hasData) cell.addEventListener('click', ()=> openDetail(dateKey));
+
+  let inner = `<div class="cell-date">${dayNum}</div>`;
+  if(isUnsaved) inner += `<div class="cell-unsaved-dot" title="Unsaved session data"></div>`;
+
+  if(hasData){
+    inner += `<div class="cell-type-rows">`;
+    let grandTotal = 0;
+    for(const tp of TYPES){
+      if(merged[tp]){
+        const rows = merged[tp].rows||0;
+        grandTotal += rows;
+        inner += `
+          <div class="type-row">
+            <div class="type-dot" style="background:${TYPE_COLOR[tp]||'#64748b'}"></div>
+            <span class="type-label">${tp}</span>
+            <span class="type-val ${tp.toLowerCase()}">${rows.toLocaleString()}</span>
+          </div>`;
+      }
     }
-    const t = map.get(r.template);
-    t.fileCount++;
-    t.totalRows += (r.rows||0);
-    if(r.status !== 'loading') t.doneCount++;
-  });
-  return map;
+    inner += `</div>
+      <div class="cell-total">
+        <span>Total</span>
+        <span class="cell-total-val">${grandTotal.toLocaleString()}</span>
+      </div>`;
+  }
+
+  cell.innerHTML = inner;
+  return cell;
 }
 
-/* ─── File Detail Table ───────────────────────── */
+function calNav(dir){
+  calMonth += dir;
+  if(calMonth>11){ calMonth=0; calYear++; }
+  if(calMonth<0) { calMonth=11; calYear--; }
+  renderGlobalStats();
+  renderCalendar();
+}
+
+function toDateKey(d){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDateLabel(dk){
+  if(!dk) return '—';
+  const [y,m,d]=dk.split('-');
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${parseInt(d)} ${months[parseInt(m)-1]} ${y}`;
+}
+
+/* ═════════════════════════════════════════════════════════════
+   DETAIL PANEL
+═════════════════════════════════════════════════════════════ */
+function openDetail(dk){
+  selectedDate = dk;
+  renderCalendar();
+  renderDetailPanel(dk);
+  renderTable();
+}
+
+function closeDetail(){
+  selectedDate = null;
+  document.getElementById('detail-panel').style.display='none';
+  renderCalendar();
+  renderTable();
+}
+
+function renderDetailPanel(dk){
+  const panel = document.getElementById('detail-panel');
+  panel.style.display='block';
+
+  document.getElementById('det-date-label').textContent = `📅 ${formatDateLabel(dk)}`;
+
+  // Status badge
+  const isSaved   = !!savedData[dk];
+  const isSession = !!sessionData[dk] && Object.keys(sessionData[dk]).length>0;
+  const statusEl  = document.getElementById('det-status-badge');
+  if(isSaved && !isSession) statusEl.innerHTML = '<span class="saved-badge">✓ Saved</span>';
+  else if(isSession)        statusEl.innerHTML = '<span class="unsaved-badge">⚠ Unsaved session</span>';
+  else statusEl.innerHTML = '';
+
+  const merged = mergedDateData(dk);
+  const typeGrid = document.getElementById('det-type-grid');
+  typeGrid.innerHTML='';
+
+  for(const tp of TYPES){
+    const d = merged[tp];
+    if(!d) continue;
+    const card = document.createElement('div');
+    card.className=`det-type-card ${tp.toLowerCase()}`;
+    const tmplEntries = Object.entries(d.templates||{}).sort((a,b)=> (b[1]?.rows||0) - (a[1]?.rows||0) || a[0].localeCompare(b[0]));
+    let tmplRows = '';
+    for(const [tmplId,td] of tmplEntries){
+      tmplRows += `<div class="det-tmpl-item">
+        <span class="det-tmpl-name">${escHtml(tmplId)}</span>
+        <span class="det-tmpl-rows">${(td.rows||0).toLocaleString()}</span>
+      </div>`;
+    }
+    card.innerHTML=`
+      <div class="det-type-name">${tp}</div>
+      <div class="det-rows-val">${(d.rows||0).toLocaleString()}</div>
+      <div class="det-rows-sub">${d.files||0} file(s)</div>
+      ${tmplRows ? `<div class="det-tmpl-list">${tmplRows}</div>` : ''}`;
+    typeGrid.appendChild(card);
+  }
+
+  const grand = TYPES.reduce((s,tp)=>s+(merged[tp]?.rows||0),0);
+  document.getElementById('det-template-break').innerHTML = `
+    <div class="det-grand-wrap">
+      Grand Total:&nbsp;<strong style="color:#818cf8;font-size:1.1rem;">${grand.toLocaleString()}</strong>&nbsp;rows
+    </div>`;
+
+  renderCopyPreview(dk);
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* ═════════════════════════════════════════════════════════════
+   SAVE / DELETE
+═════════════════════════════════════════════════════════════ */
+function saveAllToStorage(){
+  for(const dk of Object.keys(sessionData)){
+    if(Object.keys(sessionData[dk]).length===0) continue;
+    if(!savedData[dk]) savedData[dk]={};
+    for(const tp of Object.keys(sessionData[dk])){
+      const sd = sessionData[dk][tp];
+      if(!savedData[dk][tp]) savedData[dk][tp]={rows:0,files:0,templates:{}};
+      for(const [tm,td] of Object.entries(sd.templates||{})){
+        savedData[dk][tp].templates[tm] = td;
+      }
+      const allT = savedData[dk][tp].templates;
+      savedData[dk][tp].rows  = Object.values(allT).reduce((a,t)=>a+t.rows,0);
+      savedData[dk][tp].files = Object.values(allT).reduce((a,t)=>a+t.files,0);
+    }
+    upsertSavedFileHistory(dk, allResults.filter(r => r.dateKey===dk && r.status==='ok'));
+  }
+  writeStorage();
+  showToast('💾 All sessions and file history saved successfully!');
+  renderAll();
+}
+
+function saveDateToStorage(dk){
+  if(!dk) return;
+  if(!sessionData[dk] || Object.keys(sessionData[dk]).length===0){
+    if((getDateFiles(dk)||[]).length){
+      upsertSavedFileHistory(dk, getDateFiles(dk));
+      writeStorage();
+      showToast(`✅ File history refreshed for ${formatDateLabel(dk)}`);
+      renderAll();
+      return;
+    }
+    showToast('ℹ️ No session data for this date');return;
+  }
+  if(!savedData[dk]) savedData[dk]={};
+  for(const tp of Object.keys(sessionData[dk])){
+    const sd = sessionData[dk][tp];
+    if(!savedData[dk][tp]) savedData[dk][tp]={rows:0,files:0,templates:{}};
+    for(const [tm,td] of Object.entries(sd.templates||{})){
+      savedData[dk][tp].templates[tm]=td;
+    }
+    const allT=savedData[dk][tp].templates;
+    savedData[dk][tp].rows  =Object.values(allT).reduce((a,t)=>a+t.rows,0);
+    savedData[dk][tp].files =Object.values(allT).reduce((a,t)=>a+t.files,0);
+  }
+  upsertSavedFileHistory(dk, allResults.filter(r => r.dateKey===dk && r.status==='ok'));
+  writeStorage();
+  showToast(`✅ Saved: ${formatDateLabel(dk)} with file history`);
+  renderAll();
+}
+
+function deleteDateFromStorage(dk){
+  if(!dk) return;
+  if(!savedData[dk] && !savedFileHistory[dk]){ showToast('ℹ️ No saved data for this date'); return; }
+  if(!confirm(`Delete saved data for ${formatDateLabel(dk)}?`)) return;
+  delete savedData[dk];
+  delete savedFileHistory[dk];
+  writeStorage();
+  showToast(`🗑 Deleted saved totals and file history for ${formatDateLabel(dk)}`);
+  renderAll();
+}
+
+/* ═════════════════════════════════════════════════════════════
+   TEMPLATE CARDS
+═════════════════════════════════════════════════════════════ */
+function renderTemplateCards(){
+  const tmplSec = document.getElementById('tmpl-section');
+  if(!allResults.length){ tmplSec.style.display='none'; return; }
+  tmplSec.style.display='block';
+
+  // build template map
+  const map = {};
+  for(const r of allResults){
+    if(!map[r.template]) map[r.template]={totalRows:0,files:0,types:new Set(),dates:new Set()};
+    const t = map[r.template];
+    t.totalRows += (r.rows||0);
+    t.files++;
+    t.types.add(r.fileType);
+    if(r.dateKey) t.dates.add(r.dateKey);
+  }
+
+  const maxRows = Math.max(...Object.values(map).map(t=>t.totalRows),1);
+  const allTmpls = Object.keys(map).sort();
+  const colorIdx = {}; allTmpls.forEach((t,i)=>colorIdx[t]=i);
+
+  const grid = document.getElementById('tmpl-grid');
+  grid.innerHTML='';
+
+  for(const [tmpl,data] of Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0]))){
+    const color = PALETTE[colorIdx[tmpl]%PALETTE.length];
+    const pct   = Math.round((data.totalRows/maxRows)*100);
+    const card  = document.createElement('div');
+    card.className='tmpl-card';
+    card.style.cssText=`--bc:${color}`;
+
+    const pills = [...data.types].map(tp=>`<span class="tmpl-type-pill pill-${tp.toLowerCase()}">${tp}</span>`).join('');
+    const datesHint = data.dates.size>0 ? `<div style="font-size:.65rem;color:var(--muted);margin-top:6px">${data.dates.size} date(s)</div>` : '';
+
+    card.innerHTML=`
+      <style>.tmpl-card[data-t="${escAttr(tmpl)}"]::before{background:${color};}</style>
+      <div class="tmpl-id">Template: <b style="color:${color}">${escHtml(tmpl)}</b></div>
+      <div class="tmpl-type-pills">${pills}</div>
+      <div class="tmpl-stats-row">
+        <div class="tmpl-stat"><div class="tmpl-stat-val">${data.files}</div><div class="tmpl-stat-lbl">Files</div></div>
+        <div class="tmpl-divider"></div>
+        <div class="tmpl-stat"><div class="tmpl-stat-val" style="color:${color}">${data.totalRows.toLocaleString()}</div><div class="tmpl-stat-lbl">Rows</div></div>
+      </div>
+      ${datesHint}
+      <div class="tmpl-bar-bg"><div class="tmpl-bar-fill" style="width:${pct}%;background:${color}"></div></div>`;
+    card.dataset.t = tmpl;
+    grid.appendChild(card);
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════
+   FILE TABLE
+═════════════════════════════════════════════════════════════ */
+function getDateFiles(dateKey){
+  return mergeDateFiles(dateKey);
+}
+
+function renderActiveDateBar(filteredRows){
+  const bar = document.getElementById('date-filter-bar');
+  const label = document.getElementById('active-date-label');
+  const chip = document.getElementById('active-date-chip');
+  if(!bar || !label || !chip) return;
+
+  if(selectedDate){
+    const savedCount = (savedFileHistory[selectedDate]||[]).length;
+    const liveCount = allResults.filter(r => (r.dateKey||null)===selectedDate).length;
+    bar.style.display = 'flex';
+    label.textContent = formatDateLabel(selectedDate);
+    chip.textContent = `${filteredRows.length} file(s) for ${formatDateLabel(selectedDate)} · live ${liveCount} · saved ${savedCount}`;
+  }else{
+    bar.style.display = allResults.length ? 'flex' : 'none';
+    label.textContent = 'all dates';
+    chip.textContent = `${allResults.length} uploaded file(s) in current session`;
+  }
+}
+
+function clearDateFilter(){
+  selectedDate = null;
+  document.getElementById('detail-panel').style.display='none';
+  renderAll();
+}
+
+function buildDateTypeSummary(dk){
+  const merged = mergedDateData(dk);
+  return TYPES.map(tp=>{
+    const d = merged[tp];
+    const templates = Object.entries(d?.templates||{})
+      .map(([templateId, td]) => ({ templateId, rows: Number(td.rows||0), files: Number(td.files||0) }))
+      .sort((a,b)=> b.rows - a.rows || a.templateId.localeCompare(b.templateId));
+    return {
+      type: tp,
+      totalRows: Number(d?.rows||0),
+      totalFiles: Number(d?.files||0),
+      templates
+    };
+  }).filter(x => x.totalRows>0 || x.templates.length>0);
+}
+
+function buildDateExcelText(dk){
+  const sections = buildDateTypeSummary(dk);
+  const lines = ['Date	Type	Template ID	Records	Files'];
+  sections.forEach(section=>{
+    if(!section.templates.length){
+      lines.push(`${dk}	${section.type}		${section.totalRows}	${section.totalFiles}`);
+      return;
+    }
+    section.templates.forEach(row=>{
+      lines.push(`${dk}	${section.type}	${row.templateId}	${row.rows}	${row.files}`);
+    });
+  });
+  return lines.join('\n');
+}
+
+function buildDateVisualText(dk){
+  const sections = buildDateTypeSummary(dk);
+  const lines = [formatDateLabel(dk), ''];
+  sections.forEach(section=>{
+    lines.push(`${section.type}  TOTAL ${section.totalRows.toLocaleString()}  ${section.totalFiles} file(s)`);
+    section.templates.forEach(row=>{
+      const left = String(row.templateId).padEnd(22, ' ');
+      const right = row.rows.toLocaleString().padStart(12, ' ');
+      lines.push(`${left}${right}`);
+    });
+    lines.push('');
+  });
+  return lines.join('\n').trim();
+}
+
+async function copyTextToClipboard(text, successMsg){
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast(successMsg);
+  }catch(err){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast(successMsg);
+  }
+}
+
+function copySelectedDateExcel(){
+  if(!selectedDate) return showToast('ℹ️ Select a date first');
+  copyTextToClipboard(buildDateExcelText(selectedDate), `📋 Excel-ready records copied for ${formatDateLabel(selectedDate)}`);
+}
+
+function copySelectedDateVisual(){
+  if(!selectedDate) return showToast('ℹ️ Select a date first');
+  copyTextToClipboard(buildDateVisualText(selectedDate), `🧾 Visual summary copied for ${formatDateLabel(selectedDate)}`);
+}
+
+function renderCopyPreview(dk){
+  const wrap = document.getElementById('det-copy-preview');
+  if(!wrap) return;
+  const preview = buildDateExcelText(dk);
+  wrap.innerHTML = `
+    <div class="det-copy-head">
+      <div>
+        <div class="det-copy-title">Copy-ready records for Excel</div>
+        <div class="det-copy-sub">Use <b>Copy Excel</b> to paste into Excel as columns, or <b>Copy Visual</b> for aligned text like the cards above.</div>
+      </div>
+      <div class="det-copy-tip">Columns: Date · Type · Template ID · Records · Files</div>
+    </div>
+    <textarea id="det-copy-box" class="det-copy-box" readonly>${preview}</textarea>`;
+}
+
+
 function renderTable(){
-  const search   = (document.getElementById('search-input').value||'').toLowerCase();
-  let   filtered = allResults.filter(r=>{
-    const matchSearch   = r.name.toLowerCase().includes(search) || r.template.toLowerCase().includes(search);
-    const matchTemplate = !activeTemplate || r.template === activeTemplate;
-    return matchSearch && matchTemplate;
+  const q = (document.getElementById('search-input').value||'').toLowerCase().trim();
+  const baseRows = selectedDate ? getDateFiles(selectedDate) : allResults.slice();
+
+  let rows = baseRows.filter(r=>{
+    const matchesSearch = (
+      String(r.name||'').toLowerCase().includes(q) ||
+      String(r.template||'').toLowerCase().includes(q) ||
+      String(r.dateKey||'').includes(q) ||
+      formatDateLabel(r.dateKey||'').toLowerCase().includes(q) ||
+      String(r.fileType||'').toLowerCase().includes(q)
+    );
+    return matchesSearch;
   });
 
   if(sortCol){
-    filtered.sort((a,b)=>{
-      if(sortCol==='name') return sortDir * a.name.localeCompare(b.name);
-      if(sortCol==='rows') return sortDir * ((a.rows||0)-(b.rows||0));
-      if(sortCol==='tmpl') return sortDir * a.template.localeCompare(b.template);
+    rows.sort((a,b)=>{
+      if(sortCol==='name') return sortDir*String(a.name||'').localeCompare(String(b.name||''));
+      if(sortCol==='rows') return sortDir*((a.rows||0)-(b.rows||0));
+      if(sortCol==='tmpl') return sortDir*String(a.template||'').localeCompare(String(b.template||''));
+      if(sortCol==='type') return sortDir*String(a.fileType||'').localeCompare(String(b.fileType||''));
+      if(sortCol==='date') return sortDir*(String(a.dateKey||'').localeCompare(String(b.dateKey||'')));
       return 0;
     });
   } else {
-    // Default: group by template, then filename
-    filtered.sort((a,b)=>{
-      const t = a.template.localeCompare(b.template);
-      return t !== 0 ? t : a.name.localeCompare(b.name);
+    rows.sort((a,b)=>{
+      const d=String(a.dateKey||'').localeCompare(String(b.dateKey||''));
+      if(d!==0) return d;
+      const t=String(a.fileType||'').localeCompare(String(b.fileType||''));
+      if(t!==0) return t;
+      return String(a.name||'').localeCompare(String(b.name||''));
     });
   }
 
-  const tbody = document.getElementById('result-body');
-  tbody.innerHTML = '';
+  renderActiveDateBar(rows);
 
-  if(!filtered.length && allResults.length>0){
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML='';
+
+  if(!rows.length && (allResults.length || (selectedDate && (savedFileHistory[selectedDate]||[]).length))){
     document.getElementById('empty-state').style.display='block';
-    document.getElementById('main-content').style.display='none';
+    document.getElementById('main-table-wrap').style.display='none';
   } else {
     document.getElementById('empty-state').style.display='none';
-    document.getElementById('main-content').style.display='block';
+    document.getElementById('main-table-wrap').style.display = rows.length ? 'block' : (allResults.length ? 'block' : 'none');
 
-    // Group rows by template for inline group headers
-    const tmplMap    = buildTemplateMap(allResults);
-    let   lastTmpl   = null;
-    let   globalIdx  = 0;
+    const allTmpls = [...new Set(rows.map(r=>r.template).filter(Boolean))].sort();
+    const cIdx={};allTmpls.forEach((t,i)=>cIdx[t]=i);
 
-    // Determine color index per template
-    const allTmpls   = [...new Set(allResults.map(r=>r.template))].sort();
-    const colorIndex = {};
-    allTmpls.forEach((t,i)=>{ colorIndex[t]=i; });
+    let lastGrp = null;
+    let counter = 0;
 
-    filtered.forEach((r)=>{
-      // Group header row
-      if(r.template !== lastTmpl){
-        lastTmpl = r.template;
-        const tmplData = tmplMap.get(r.template)||{totalRows:0,fileCount:0};
-        const color    = getColor(colorIndex[r.template]||0);
-        const grpTr    = document.createElement('tr');
-        grpTr.className = 'group-header';
-        grpTr.innerHTML = `
+    rows.forEach(r=>{
+      const grpKey = `${r.dateKey||'NO_DATE'}__${r.fileType}`;
+      if(grpKey!==lastGrp){
+        lastGrp=grpKey;
+        const grpRows = rows.filter(x=>(x.dateKey||'NO_DATE')===(r.dateKey||'NO_DATE') && x.fileType===r.fileType);
+        const grpTotal= grpRows.reduce((s,x)=>s+(x.rows||0),0);
+        const typeColor= TYPE_COLOR[r.fileType]||'#64748b';
+        const tr=document.createElement('tr');
+        tr.className='grp-header';
+        tr.innerHTML=`
           <td></td>
-          <td colspan="3" class="grp-tmpl" style="color:${color}">
-            📁 Template: ${escHtml(r.template)}
-            <span style="color:#475569;font-weight:400;font-size:0.7rem;margin-left:8px">${tmplData.fileCount} file(s)</span>
+          <td colspan="4" class="grp-tmpl-label" style="color:${typeColor}">
+            📅 ${formatDateLabel(r.dateKey||null)}
+            &nbsp;·&nbsp; <span style="color:${typeColor}">${r.fileType}</span>
+            <span style="color:var(--muted);font-weight:400;font-size:.65rem;margin-left:8px">${grpRows.length} file(s)</span>
           </td>
-          <td class="grp-total" style="color:${color}">${tmplData.totalRows.toLocaleString()} rows</td>
+          <td></td>
+          <td class="grp-total-label" style="color:${typeColor}">${grpTotal.toLocaleString()}</td>
           <td></td>`;
-        tbody.appendChild(grpTr);
+        tbody.appendChild(tr);
       }
-
-      globalIdx++;
-      const color = getColor(colorIndex[r.template]||0);
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td class="col-num">${globalIdx}</td>
-        <td class="col-tmpl"><span class="tmpl-pill" style="color:${color};background:${hexToRgba(color,.08)};border-color:${hexToRgba(color,.25)}">${escHtml(r.template)}</span></td>
-        <td class="col-filename">${escHtml(r.name)}</td>
-        <td class="col-ext"><span class="ext-badge ext-${extClass(r.ext)}">.${r.ext}</span></td>
+      counter++;
+      const color = PALETTE[(cIdx[r.template]||0)%PALETTE.length];
+      const sourcePill = selectedDate ? `<div class="row-sub">${escHtml(r.source||'session')}</div>` : '<div class="row-sub">data rows</div>';
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td class="col-n">${counter}</td>
+        <td class="col-tmpl">
+          <span class="tmpl-pill" style="color:${color};background:${hexRgba(color,.08)};border:1px solid ${hexRgba(color,.25)}">${escHtml(r.template||'UNKNOWN')}</span>
+        </td>
+        <td class="col-type"><span class="type-badge ${String(r.fileType||'unknown').toLowerCase()}">${escHtml(r.fileType||'UNKNOWN')}</span></td>
+        <td class="col-date">${formatDateLabel(r.dateKey||null)}</td>
+        <td class="col-filename">${escHtml(r.name||'')}</td>
+        <td class="col-ext"><span class="ext-badge ext-${extCls(r.ext||'')}">.${escHtml(r.ext||'')}</span></td>
         <td class="col-rows">
           ${r.status==='loading'
-            ? '<span style="color:#475569;font-size:0.78rem;">…</span>'
-            : `<span class="row-count">${r.rows!==null?r.rows.toLocaleString():'—'}</span><div class="row-sub">data rows</div>`}
+            ? '<span style="color:var(--muted2)">…</span>'
+            : `<span class="row-count">${r.rows!==null?(r.rows||0).toLocaleString():'—'}</span>${sourcePill}`}
         </td>
         <td class="col-status">
-          ${r.status==='loading'
-            ? '<span class="status-loading">⏳</span>'
-            : r.status==='ok'
-            ? '<span class="status-ok">✓ OK</span>'
-            : `<span class="status-err" title="${escHtml(r.error||'')}">✗ Err</span>`}
+          ${r.status==='loading'?'<span class="status-loading">⏳</span>'
+           :r.status==='ok'    ?'<span class="status-ok">✓ OK</span>'
+           :`<span class="status-err" title="${escHtml(r.error||'')}">✗ Err</span>`}
         </td>`;
       tbody.appendChild(tr);
     });
   }
 
-  // Grand total (filtered scope if active template)
-  const scope      = activeTemplate ? allResults.filter(r=>r.template===activeTemplate) : allResults;
-  const grandTotal = scope.reduce((s,r)=>s+(r.rows||0),0);
-  document.getElementById('total-rows').textContent = grandTotal.toLocaleString()+' rows';
+  const grand = rows.reduce((s,r)=>s+(r.rows||0),0);
+  document.getElementById('grand-total').textContent=grand.toLocaleString()+' rows';
 }
 
-/* ─── Stats ───────────────────────────────────── */
+
+/* ─── Stats ───────────────────────────────── */
 function updateStats(){
-  const tmplMap = buildTemplateMap(allResults);
-  document.getElementById('st-templates').textContent = tmplMap.size;
-  document.getElementById('st-files').textContent     = allResults.length;
-  document.getElementById('st-rows').textContent      = allResults.reduce((s,r)=>s+(r.rows||0),0).toLocaleString();
+  const tmpls = new Set(allResults.map(r=>r.template));
+  document.getElementById('st-tmpl').textContent  = tmpls.size;
+  document.getElementById('st-files').textContent = allResults.length;
+  document.getElementById('st-rows').textContent  = allResults.reduce((s,r)=>s+(r.rows||0),0).toLocaleString();
 }
 
-/* ═══════════════════════════════════════════════════
-   FILTER
-══════════════════════════════════════════════════ */
-function filterByTemplate(tmpl){
-  if(activeTemplate === tmpl){ clearFilter(); return; }
-  activeTemplate = tmpl;
-  document.getElementById('filter-bar').style.display       = 'flex';
-  document.getElementById('filter-tmpl-label').textContent  = tmpl;
-  document.getElementById('btn-all').classList.remove('active');
-  renderAll();
-}
-
-function clearFilter(){
-  activeTemplate = null;
-  document.getElementById('filter-bar').style.display = 'none';
-  document.getElementById('btn-all').classList.add('active');
-  renderAll();
-}
-
-/* ═══════════════════════════════════════════════════
+/* ═════════════════════════════════════════════════════════════
    SORT
-══════════════════════════════════════════════════ */
-function sortByCol(col){
-  if(sortCol===col){ sortDir*=-1; }
+═════════════════════════════════════════════════════════════ */
+function sortBy(col){
+  if(sortCol===col) sortDir*=-1;
   else{ sortCol=col; sortDir=1; }
-  ['name','rows','tmpl'].forEach(c=>{
-    const el = document.getElementById('arrow-'+c);
+  ['name','rows','tmpl','type','date'].forEach(c=>{
+    const el=document.getElementById('arr-'+c);
     if(!el) return;
-    el.textContent = c===sortCol ? (sortDir===1?'↑':'↓') : '↕';
-    el.closest('th').classList.toggle('sorted', c===sortCol);
+    el.textContent=c===sortCol?(sortDir===1?'↑':'↓'):'↕';
+    el.closest('th').classList.toggle('sorted',c===sortCol);
   });
   renderTable();
 }
 
-/* ═══════════════════════════════════════════════════
+/* ═════════════════════════════════════════════════════════════
    EXPORT
-══════════════════════════════════════════════════ */
-function exportCSV(){
+═════════════════════════════════════════════════════════════ */
+function exportFileCSV(){
   if(!allResults.length) return;
-  let csv = 'No.,Template,File Name,Extension,Data Rows,Status\n';
+  let csv='No.,Template,Type,Date,File Name,Extension,Data Rows,Status\n';
   allResults.forEach((r,i)=>{
-    csv += `${i+1},${r.template},"${r.name.replace(/"/g,'""')}",${r.ext},${r.rows??''},${r.status}\n`;
+    csv+=`${i+1},${r.template},${r.fileType},${r.dateKey||''},"${r.name.replace(/"/g,'""')}",${r.ext},${r.rows??''},${r.status}\n`;
   });
-  downloadCSV(csv,'file_row_detail.csv');
+  dlCSV(csv,'file_detail.csv');
 }
 
-function exportTemplateSummary(){
-  if(!allResults.length) return;
-  const tmplMap = buildTemplateMap(allResults);
-  let csv = 'No.,Template ID,File Count,Total Data Rows\n';
-  let i = 1;
-  [...tmplMap.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([tmpl,data])=>{
-    csv += `${i++},${tmpl},${data.fileCount},${data.totalRows}\n`;
+function exportTemplateCSV(){
+  const map={};
+  for(const r of allResults){
+    if(!map[r.template]) map[r.template]={files:0,rows:0,types:new Set(),dates:new Set()};
+    map[r.template].files++;
+    map[r.template].rows+=(r.rows||0);
+    map[r.template].types.add(r.fileType);
+    if(r.dateKey) map[r.template].dates.add(r.dateKey);
+  }
+  let csv='No.,Template,Types,Dates,File Count,Total Rows\n';
+  Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([tm,d],i)=>{
+    csv+=`${i+1},${tm},"${[...d.types].join('|')}","${[...d.dates].sort().join('|')}",${d.files},${d.rows}\n`;
   });
-  downloadCSV(csv,'template_summary.csv');
+  dlCSV(csv,'template_summary.csv');
 }
 
-function downloadCSV(content, filename){
-  const blob = new Blob([content],{type:'text/csv;charset=utf-8;'});
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href=url; a.download=filename; a.click();
-  URL.revokeObjectURL(url);
+function exportCalendarCSV(){
+  const dk_list = [...allDateKeys()].sort();
+  let csv='Date,DV01 Rows,PU01 Rows,PU02 Rows,Total Rows,Source\n';
+  dk_list.forEach(dk=>{
+    const md=mergedDateData(dk);
+    const dv=md.DV01?.rows||0, pu1=md.PU01?.rows||0, pu2=md.PU02?.rows||0;
+    const src=savedData[dk] ? (sessionData[dk]?'saved+session':'saved') : 'session';
+    csv+=`${dk},${dv},${pu1},${pu2},${dv+pu1+pu2},${src}\n`;
+  });
+  dlCSV(csv,'calendar_summary.csv');
 }
 
-/* ═══════════════════════════════════════════════════
-   CLEAR
-══════════════════════════════════════════════════ */
+function dlCSV(content, fname){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8;'}));
+  a.download=fname; a.click();
+}
+
+/* ═════════════════════════════════════════════════════════════
+   CLEAR SESSION
+═════════════════════════════════════════════════════════════ */
 function clearAll(){
-  allResults = [];
-  sortCol = null; sortDir = 1; activeTemplate = null;
-  document.getElementById('result-body').innerHTML = '';
-  document.getElementById('tmpl-grid').innerHTML   = '';
-  ['table-wrap','main-content','template-section','filter-bar'].forEach(id=>{
-    const el=document.getElementById(id); if(el) el.style.display='none';
-  });
-  document.getElementById('controls').style.display    = 'none';
-  document.getElementById('search-wrap').style.display = 'none';
-  document.getElementById('empty-state').style.display = 'none';
-  document.getElementById('total-rows').textContent    = '0 rows';
-  document.getElementById('filter-bar').style.display  = 'none';
-  document.getElementById('btn-all').classList.add('active');
+  if(!confirm('Clear current session files? (Saved calendar data is preserved)')) return;
+  allResults=[]; sortCol=null; sortDir=1; selectedDate=null;
+  buildSessionData();
+  document.getElementById('main-table-wrap').style.display='none';
+  document.getElementById('controls').style.display='none';
+  document.getElementById('search-wrap').style.display='none';
+  document.getElementById('detail-panel').style.display='none';
+  document.getElementById('tmpl-section').style.display='none';
+  document.getElementById('empty-state').style.display='none';
+  document.getElementById('date-filter-bar').style.display='none';
+  renderAll();
+  showToast('🗑 Session cleared. Saved calendar data kept.');
 }
 
-function showControls(){
-  document.getElementById('controls').style.display    = 'flex';
-  document.getElementById('search-wrap').style.display = 'block';
-  document.getElementById('main-content').style.display= 'block';
+/* ═════════════════════════════════════════════════════════════
+   SHOW UI
+═════════════════════════════════════════════════════════════ */
+function showUI(){
+  document.getElementById('controls').style.display='flex';
+  document.getElementById('search-wrap').style.display='block';
+  document.getElementById('main-table-wrap').style.display='block';
 }
 
-/* ═══════════════════════════════════════════════════
+/* ═════════════════════════════════════════════════════════════
+   TOAST
+═════════════════════════════════════════════════════════════ */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ═════════════════════════════════════════════════════════════
    HELPERS
-══════════════════════════════════════════════════ */
-document.getElementById('search-input').addEventListener('input', renderAll);
+═════════════════════════════════════════════════════════════ */
+document.getElementById('search-input').addEventListener('input', renderTable);
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escAttr(s){ return String(s).replace(/"/g,'&quot;'); }
+function extCls(e){ return ['csv'].includes(e)?'csv':['xlsx','xls'].includes(e)?'xlsx':['txt','tsv'].includes(e)?'txt':'other'; }
+function hexRgba(hex,a){ const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16); return `rgba(${r},${g},${b},${a})`; }
 
-function escHtml(s){
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-function extClass(ext){
-  if(ext==='csv') return 'csv';
-  if(['xlsx','xls'].includes(ext)) return 'xlsx';
-  if(['txt','tsv'].includes(ext)) return 'txt';
-  return 'other';
-}
-function hexToRgba(hex, alpha){
-  const r=parseInt(hex.slice(1,3),16);
-  const g=parseInt(hex.slice(3,5),16);
-  const b=parseInt(hex.slice(5,7),16);
-  return `rgba(${r},${g},${b},${alpha})`;
-}
+/* ─── Init: render saved calendar / month cards on load ── */
+(function init(){
+  const latestDate = [...Object.keys(savedData)].sort().pop();
+  if(latestDate){
+    const [y,m] = latestDate.split('-').map(Number);
+    calYear = y; calMonth = m-1;
+  } else if(Object.keys(monthlyCards).length){
+    const latestMonth = Object.keys(monthlyCards).sort().pop();
+    const [y,m] = latestMonth.split('-').map(Number);
+    calYear = y; calMonth = m-1;
+  }
+  if(Object.keys(savedData).length>0 || Object.keys(monthlyCards).length>0 || Object.keys(savedFileHistory).length>0){
+    renderGlobalStats();
+    renderCalendar();
+  }
+})();
 </script>
 
-<!-- SheetJS for Excel -->
+<!-- SheetJS -->
 <script>
 (function(){
   const s=document.createElement('script');
