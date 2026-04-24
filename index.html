@@ -849,7 +849,7 @@ function countRows(file){
         try{
           const lines=e.target.result.split(/\r\n|\r|\n/);
           const ne=lines.filter((l,i)=>!(i===lines.length-1&&l.trim()===''));
-          res(Math.max(0,ne.length-1));
+          res(Math.max(0,ne.length));
         }catch(e){rej(e);}
       };
       r.onerror=()=>rej(new Error('Read error'));
